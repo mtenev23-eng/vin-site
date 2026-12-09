@@ -2,17 +2,32 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { sendRemovalNotification } from "@/lib/sendRemovalNotification";
-const stripe = new Stripe(
-  process.env.STRIPE_SECRET_KEY as string
-);
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-  process.env.SUPABASE_SECRET_KEY as string
-);
 
 export async function POST(request: Request) {
   try {
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+
+    if (
+      !stripeKey ||
+      !webhookSecret ||
+      !supabaseUrl ||
+      !supabaseKey
+    ) {
+      console.error("Stripe webhook configuration missing.");
+
+      return NextResponse.json(
+        { error: "Payment service is not configured." },
+        { status: 503 }
+      );
+    }
+
+    const stripe = new Stripe(stripeKey);
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
     const body = await request.text();
 
     const signature =
@@ -25,11 +40,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET as string
-    );
+   const event = stripe.webhooks.constructEvent(
+  body,
+  signature,
+  webhookSecret
+);
 
     if (event.type === "checkout.session.completed") {
       const session =

@@ -3,10 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
 import { sendRemovalNotification } from "@/lib/sendRemovalNotification";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-  process.env.SUPABASE_SECRET_KEY as string
-);
+
 
 function sortObject(value: any): any {
   if (Array.isArray(value)) {
@@ -164,8 +161,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error } = await supabase
-      .from("removal_requests")
+   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  console.error("NOWPayments webhook: Supabase configuration missing.");
+
+  return NextResponse.json(
+    { error: "Payment service is not configured." },
+    { status: 503 }
+  );
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+const { error } = await supabase
+  .from("removal_requests")
       .upsert(
         {
           vin,

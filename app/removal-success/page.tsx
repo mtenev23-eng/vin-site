@@ -33,9 +33,7 @@ export const metadata: Metadata = {
   },
 };
 
-const stripe = new Stripe(
-  process.env.STRIPE_SECRET_KEY as string
-);
+
 
 type Props = {
   searchParams: Promise<{
@@ -50,9 +48,13 @@ export default async function RemovalSuccessPage({
 
   let paymentVerified = false;
 
-  if (session_id) {
-    try {
-      const session =
+const stripeKey = process.env.STRIPE_SECRET_KEY;
+
+if (session_id && stripeKey) {
+  try {
+    const stripe = new Stripe(stripeKey);
+
+    const session =
         await stripe.checkout.sessions.retrieve(
           session_id
         );
