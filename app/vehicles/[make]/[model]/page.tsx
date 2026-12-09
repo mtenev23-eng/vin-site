@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { supabase } from "../../../../utils/supabase/client";
+import { isPublishedMake } from "../../../../utils/publishedMakes";
 import {
   displayModel,
   slugifyModel,
@@ -125,9 +126,9 @@ const getModelConfig = cache(
 
     const makeConfig = SUPPORTED_MAKES[normalizedMakeSlug];
 
-    if (!makeConfig) {
-      return null;
-    }
+    if (!makeConfig || !isPublishedMake(makeConfig.databaseMake)) {
+  return null;
+}
 console.time("MODEL LOOKUP");
     const models = await getModelsForMake(makeConfig.databaseMake);
 console.timeEnd("MODEL LOOKUP");
@@ -541,79 +542,71 @@ try {
 } catch (error) {
   console.error("Model average bid unavailable:", error);
 }
+  
   return (
     <main
       style={{
         minHeight: "100vh",
-        background: "#f6f7f8",
-        color: "#171717",
-        fontFamily: "Arial, sans-serif",
+        background: "#101216",
+        color: "#f3f4f6",
       }}
     >
       <section
         className="vehicle-model-hero"
         style={{
-          background: "#ffffff",
-          borderBottom: "1px solid #e5e5e5",
+          background: "#1b1e25",
+          borderBottom: "1px solid #2d313a",
         }}
       >
         <div
           style={{
-            maxWidth: "1200px",
+            maxWidth: "1240px",
             margin: "0 auto",
-            padding: "54px 24px 48px",
+            padding: "40px 24px",
           }}
         >
           <div
-  style={{
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    flexWrap: "wrap",
-    fontSize: "13px",
-    color: "#666666",
-    marginBottom: "12px",
-  }}
->
-  <Link
-    href="/vehicles"
-    style={{
-      color: "#666666",
-      textDecoration: "none",
-    }}
-  >
-    Vehicles
-  </Link>
+            style={{
+              display: "flex",
+              gap: "8px",
+              flexWrap: "wrap",
+              fontSize: "13px",
+              color: "#9ca3af",
+              marginBottom: "18px",
+            }}
+          >
+            <Link href="/">Home</Link>
+            <span>›</span>
+            <Link href="/#browse-makes">Browse Vehicles</Link>
+            <span>›</span>
+            <Link href={`/vehicles/${makeSlug.toLowerCase()}`}>
+              {config.makeName}
+            </Link>
+            <span>›</span>
+            <span style={{ color: "#f3f4f6" }}>
+              {config.modelName}
+            </span>
+          </div>
 
-  <span>›</span>
+          <div
+            style={{
+              color: "#f5b942",
+              fontSize: "12px",
+              fontWeight: 700,
+              letterSpacing: "1px",
+              marginBottom: "10px",
+            }}
+          >
+            MODEL AUCTION ARCHIVE
+          </div>
 
-  <Link
-    href={`/vehicles/${makeSlug.toLowerCase()}`}
-    style={{
-      color: "#666666",
-      textDecoration: "none",
-    }}
-  >
-    {config.makeName}
-  </Link>
-
-  <span>›</span>
-
-  <span
-    style={{
-      fontWeight: "bold",
-      color: "#171717",
-    }}
-  >
-    {config.modelName}
-  </span>
-</div>
           <h1
             className="vehicle-model-title"
             style={{
-              fontSize: "44px",
-              lineHeight: 1.1,
-              margin: "0 0 16px",
+              fontSize: "40px",
+              fontWeight: 750,
+              lineHeight: 1.15,
+              margin: "0 0 12px",
             }}
           >
             {vehicleName} Auction History & Prices
@@ -623,14 +616,14 @@ try {
             style={{
               maxWidth: "760px",
               margin: 0,
-              color: "#606060",
-              fontSize: "17px",
+              color: "#9ca3af",
+              fontSize: "15px",
               lineHeight: 1.7,
             }}
           >
-            Research historical {vehicleName} vehicles archived from Copart
-            and IAAI. Compare final bids, mileage, reported damage, auction
-            dates, VINs and available vehicle photos.
+            Explore historical {vehicleName} auction records from
+            Copart and IAAI. Compare final bids, mileage,
+            reported damage and archived vehicle photos.
           </p>
         </div>
       </section>
@@ -638,9 +631,9 @@ try {
       <div
         className="vehicle-model-content"
         style={{
-          maxWidth: "1200px",
+          maxWidth: "1240px",
           margin: "0 auto",
-          padding: "38px 24px 80px",
+          padding: "36px 24px 70px",
         }}
       >
         <section
@@ -648,165 +641,114 @@ try {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-            gap: "14px",
-            marginBottom: "44px",
+            gap: "16px",
+            marginBottom: "36px",
           }}
         >
-         
-
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #e1e1e1",
-              borderRadius: "12px",
-              padding: "22px",
-            }}
-          >
+          {[
+            {
+              label: "Auction Records",
+              value: auctionCount.toLocaleString(),
+              accent: false,
+            },
+            {
+              label: "Recent Average Bid",
+              value:
+                averageBid !== null
+                  ? formatPrice(averageBid)
+                  : "Unavailable",
+              accent: true,
+            },
+            {
+              label: "Unique Vehicles",
+              value: vehicleCount.toLocaleString(),
+              accent: false,
+            },
+          ].map((stat) => (
             <div
+              key={stat.label}
               style={{
-                color: "#777777",
-                fontSize: "12px",
-                textTransform: "uppercase",
-                fontWeight: "bold",
-                marginBottom: "8px",
+                background: "#1b1e25",
+                border: "1px solid #2d313a",
+                borderRadius: "12px",
+                padding: "24px",
               }}
             >
-              Auction Records
+              <div
+                style={{
+                  color: "#9ca3af",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px",
+                  marginBottom: "12px",
+                }}
+              >
+                {stat.label}
+              </div>
+
+              <strong
+                style={{
+                  fontSize: "30px",
+                  color: stat.accent ? "#f5b942" : "#f3f4f6",
+                }}
+              >
+                {stat.value}
+              </strong>
             </div>
-
-            <strong style={{ fontSize: "27px" }}>
-              {auctionCount.toLocaleString()}
-            </strong>
-          </div>
-
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #e1e1e1",
-              borderRadius: "12px",
-              padding: "22px",
-            }}
-          >
-            <div
-              style={{
-                color: "#777777",
-                fontSize: "12px",
-                textTransform: "uppercase",
-                fontWeight: "bold",
-                marginBottom: "8px",
-              }}
-            >
-              Recent Average Bid
-            </div>
-
-            <strong style={{ fontSize: "27px" }}>
-              {averageBid !== null ? formatPrice(averageBid) : "Unavailable"}
-            </strong>
-          </div>
-
-           <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #e1e1e1",
-              borderRadius: "12px",
-              padding: "22px",
-            }}
-          >
-            <div
-              style={{
-                color: "#777777",
-                fontSize: "12px",
-                textTransform: "uppercase",
-                fontWeight: "bold",
-                marginBottom: "8px",
-              }}
-            >
-              Latest Auction
-            </div>
-
-            <strong style={{ fontSize: "27px" }}>
-              {auctions.length > 0 && auctions[0].auction_date
-  ? formatDate(auctions[0].auction_date)
-  : "Unavailable"}
-            </strong>
-          </div>
+          ))}
         </section>
-<section
-  style={{
-    marginBottom: "36px",
-    maxWidth: "900px",
-  }}
->
-  <p
-    style={{
-      margin: 0,
-      color: "#5f5f5f",
-      fontSize: "16px",
-      lineHeight: 1.7,
-    }}
-  >
-    Our archive currently contains{" "}
-    {auctionCount.toLocaleString()} historical{" "}
-    {vehicleName} auction records. Recent archived sales
-    averaged{" "}
-    {averageBid !== null
-      ? formatPrice(averageBid)
-      : "an unavailable amount"}
-    , with records from Copart and IAAI covering a range of
-    vehicle years, mileage and reported damage conditions.
-  </p>
-  <div
-  style={{
-    marginTop: "14px",
-    display: "flex",
-    gap: "16px",
-    flexWrap: "wrap",
-  }}
->
-  <Link
-    href={`/vehicles/${makeSlug.toLowerCase()}`}
-    style={{
-      color: "#171717",
-      fontSize: "14px",
-      fontWeight: "bold",
-      textDecoration: "underline",
-      textUnderlineOffset: "3px",
-    }}
-  >
-    Browse all {config.makeName} auction history →
-  </Link>
 
-
-
-</div>
-</section>
         <section style={{ marginBottom: "48px" }}>
-          <h2
+          <div
             style={{
-              fontSize: "28px",
-              margin: "0 0 10px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              flexWrap: "wrap",
+              gap: "12px",
+              marginBottom: "22px",
             }}
           >
-            Recent {vehicleName} Auction Sales
-          </h2>
+            <div>
+              <h2
+                style={{
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  margin: "0 0 6px",
+                }}
+              >
+                {vehicleName} Auction Records
+              </h2>
 
-          <p
-            style={{
-              color: "#666666",
-              lineHeight: 1.6,
-              margin: "0 0 24px",
-            }}
-          >
-            Browse recent archived {vehicleName} auction records and open any
-            vehicle or auction lot for additional historical information.
-          </p>
+              <p
+                style={{
+                  color: "#9ca3af",
+                  fontSize: "13px",
+                  margin: 0,
+                }}
+              >
+                {auctions.length} auction records on this page
+              </p>
+            </div>
+
+            <span
+              style={{
+                color: "#9ca3af",
+                fontSize: "13px",
+              }}
+            >
+              Page {page}
+            </span>
+          </div>
 
           <div
             className="vehicle-model-grid"
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "20px",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(260px, 1fr))",
+              gap: "16px",
             }}
           >
             {auctions.map((lot) => {
@@ -815,7 +757,9 @@ try {
               const displayVehicleName = [
                 vehicle?.year,
                 config.makeName,
-                config.modelName,
+                vehicle?.model
+                  ? displayModel(vehicle.model)
+                  : config.modelName,
               ]
                 .filter(Boolean)
                 .join(" ");
@@ -829,10 +773,12 @@ try {
                   key={`${lot.auction_source}-${lot.lot_number}`}
                   className="vehicle-model-card"
                   style={{
-                    background: "#ffffff",
-                    border: "1px solid #e1e1e1",
+                    background: "#1b1e25",
+                    border: "1px solid #2d313a",
                     borderRadius: "12px",
                     overflow: "hidden",
+                    display: "flex",
+                    flexDirection: "column",
                   }}
                 >
                   <Link
@@ -840,14 +786,15 @@ try {
                     prefetch={false}
                     style={{
                       display: "block",
-                      color: "inherit",
                       textDecoration: "none",
                     }}
                   >
                     <div
                       style={{
-                        height: "190px",
-                        background: "#e9e9e9",
+                        position: "relative",
+                        aspectRatio: "16 / 10",
+                        background: "#252830",
+                        overflow: "hidden",
                       }}
                     >
                       {lot.image_urls?.[0] ? (
@@ -869,39 +816,62 @@ try {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            color: "#777777",
+                            color: "#9ca3af",
+                            fontSize: "13px",
                           }}
                         >
                           No photo available
                         </div>
                       )}
+
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: "10px",
+                          left: "10px",
+                          background: "rgba(16,18,22,0.9)",
+                          color: "#ffffff",
+                          padding: "5px 10px",
+                          borderRadius: "20px",
+                          fontSize: "11px",
+                          fontWeight: 700,
+                        }}
+                      >
+                        {lot.auction_source.toUpperCase()}
+                      </span>
                     </div>
                   </Link>
 
-                  <div style={{ padding: "18px" }}>
+                  <div
+                    style={{
+                      padding: "16px",
+                      display: "flex",
+                      flexDirection: "column",
+                      flex: 1,
+                    }}
+                  >
                     <div
                       style={{
-                        color: "#666666",
+                        color: "#9ca3af",
                         fontSize: "12px",
-                        fontWeight: "bold",
-                        textTransform: "uppercase",
                         marginBottom: "7px",
                       }}
                     >
-                      {lot.auction_source} • {formatDate(lot.auction_date)}
+                      {formatDate(lot.auction_date)}
                     </div>
 
                     <h3
                       style={{
-                        fontSize: "19px",
-                        margin: "0 0 15px",
+                        fontSize: "17px",
+                        fontWeight: 700,
+                        margin: "0 0 4px",
                       }}
                     >
                       <Link
                         href={lotUrl}
                         prefetch={false}
                         style={{
-                          color: "#171717",
+                          color: "#f3f4f6",
                           textDecoration: "none",
                         }}
                       >
@@ -909,78 +879,120 @@ try {
                       </Link>
                     </h3>
 
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr 1fr",
-                        gap: "14px",
-                        marginBottom: "15px",
-                      }}
-                    >
-                      <div>
-                        <div
-                          style={{
-                            color: "#777777",
-                            fontSize: "12px",
-                            marginBottom: "3px",
-                          }}
-                        >
-                          Final Bid
-                        </div>
-
-                        <strong>{formatPrice(lot.final_bid)}</strong>
-                      </div>
-
-                      <div>
-                        <div
-                          style={{
-                            color: "#777777",
-                            fontSize: "12px",
-                            marginBottom: "3px",
-                          }}
-                        >
-                          Mileage
-                        </div>
-
-                        <strong>{formatMileage(lot.mileage)}</strong>
-                      </div>
-                    </div>
-
-                    {lot.primary_damage && (
+                    {vehicle?.trim && (
                       <div
                         style={{
-                          borderTop: "1px solid #eeeeee",
-                          paddingTop: "13px",
-                          color: "#666666",
-                          fontSize: "13px",
-                          marginBottom: "12px",
+                          fontSize: "12px",
+                          color: "#9ca3af",
+                          marginBottom: "6px",
                         }}
                       >
-                        Damage: {lot.primary_damage}
+                        {vehicle.trim}
                       </div>
                     )}
 
                     <div
                       style={{
-                        fontSize: "13px",
-                        color: "#666666",
-                        marginBottom: "6px",
+                        borderTop: "1px solid #2d313a",
+                        marginTop: "12px",
+                        paddingTop: "12px",
+                        display: "grid",
+                        gap: "8px",
+                        fontSize: "12px",
                       }}
                     >
-                      Lot #{lot.lot_number}
+                      {[
+                        ["Lot", `#${lot.lot_number}`],
+                        ["Mileage", formatMileage(lot.mileage)],
+                        ["Damage", lot.primary_damage || "Not available"],
+                      ].map(([label, value]) => (
+                        <div
+                          key={label}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            gap: "10px",
+                          }}
+                        >
+                          <span style={{ color: "#9ca3af" }}>
+                            {label}
+                          </span>
+
+                          <strong
+                            style={{
+                              textAlign: "right",
+                              color: "#f3f4f6",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {value}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div
+                      style={{
+                        fontSize: "11px",
+                        color: "#9ca3af",
+                        marginTop: "10px",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      VIN:{" "}
+                      <span
+                        style={{
+                          color: "#f3f4f6",
+                          fontFamily: "monospace",
+                        }}
+                      >
+                        {lot.vin}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        marginTop: "auto",
+                        paddingTop: "18px",
+                        paddingBottom: "16px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          color: "#9ca3af",
+                          fontSize: "12px",
+                        }}
+                      >
+                        Final bid
+                      </div>
+
+                      <strong
+                        style={{
+                          fontSize: "22px",
+                          color: "#f5b942",
+                        }}
+                      >
+                        {formatPrice(lot.final_bid)}
+                      </strong>
                     </div>
 
                     <Link
                       href={lotUrl}
                       prefetch={false}
                       style={{
-                        color: "#171717",
+                        display: "block",
+                        textAlign: "center",
+                        padding: "11px 12px",
+                        border: "1px solid #414650",
+                        borderRadius: "14px",
+                        color: "#f3f4f6",
                         fontSize: "13px",
-                        fontWeight: "bold",
-                        overflowWrap: "anywhere",
+                        fontWeight: 700,
+                        textDecoration: "none",
                       }}
                     >
-                      VIN: {lot.vin}
+                      View Auction Details →
                     </Link>
                   </div>
                 </article>
@@ -988,130 +1000,142 @@ try {
             })}
           </div>
 
+          {auctions.length === 0 && (
+            <div
+              style={{
+                padding: "40px 20px",
+                textAlign: "center",
+                color: "#9ca3af",
+                background: "#1b1e25",
+                borderRadius: "12px",
+              }}
+            >
+              No auction records available on this page.
+            </div>
+          )}
+
           {totalPages > 1 && (
-  <nav
-    style={{
-      marginTop: "36px",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: "8px",
-      flexWrap: "wrap",
-    }}
-  >
-    {page > 1 && (
-      <Link
-        href={`?page=${page - 1}`}
-          prefetch={false}
-        style={{
-          padding: "9px 12px",
-          border: "1px solid #d8d8d8",
-          borderRadius: "7px",
-          color: "#171717",
-          background: "#ffffff",
-          textDecoration: "none",
-        }}
-      >
-        ← Previous
-      </Link>
-    )}
+            <nav
+              aria-label="Auction archive pagination"
+              style={{
+                marginTop: "36px",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "8px",
+                flexWrap: "wrap",
+              }}
+            >
+              {page > 1 && (
+                <Link
+                  href={`?page=${page - 1}`}
+                  prefetch={false}
+                  style={{
+                    padding: "9px 14px",
+                    border: "1px solid #2d313a",
+                    borderRadius: "12px",
+                    color: "#f3f4f6",
+                    background: "#1b1e25",
+                    fontSize: "13px",
+                    textDecoration: "none",
+                  }}
+                >
+                  ← Previous
+                </Link>
+              )}
 
-    {Array.from({ length: totalPages }, (_, index) => {
-  const pageNumber = index + 1;
+              {Array.from(
+                { length: totalPages },
+                (_, index) => {
+                  const pageNumber = index + 1;
 
-  const shouldShow =
-    pageNumber === 1 ||
-    pageNumber === totalPages ||
-    Math.abs(pageNumber - page) <= 2;
+                  const shouldShow =
+                    pageNumber === 1 ||
+                    pageNumber === totalPages ||
+                    Math.abs(pageNumber - page) <= 2;
 
-  const showLeadingEllipsis =
-    pageNumber === page - 3 &&
-    page > 4;
+                  const showEllipsis =
+                    (pageNumber === page - 3 && page > 4) ||
+                    (pageNumber === page + 3 &&
+                      page < totalPages - 3);
 
-  const showTrailingEllipsis =
-    pageNumber === page + 3 &&
-    page < totalPages - 3;
+                  if (showEllipsis) {
+                    return (
+                      <span
+                        key={`ellipsis-${pageNumber}`}
+                        style={{ color: "#9ca3af" }}
+                      >
+                        …
+                      </span>
+                    );
+                  }
 
-  if (showLeadingEllipsis || showTrailingEllipsis) {
-    return (
-      <span
-        key={`ellipsis-${pageNumber}`}
-        style={{
-          padding: "9px 4px",
-          color: "#777777",
-        }}
-      >
-        …
-      </span>
-    );
-  }
+                  if (!shouldShow) return null;
 
-  if (!shouldShow) {
-    return null;
-  }
+                  const active = pageNumber === page;
 
-  return (
-    <Link
-      key={pageNumber}
-      href={`?page=${pageNumber}`}
-      prefetch={false}
-      style={{
-        minWidth: "38px",
-        padding: "9px 10px",
-        textAlign: "center",
-        border: "1px solid #d8d8d8",
-        borderRadius: "7px",
-        color:
-          pageNumber === page
-            ? "#ffffff"
-            : "#171717",
-        background:
-          pageNumber === page
-            ? "#171717"
-            : "#ffffff",
-        textDecoration: "none",
-        fontWeight:
-          pageNumber === page
-            ? "bold"
-            : "normal",
-      }}
-    >
-      {pageNumber}
-    </Link>
-  );
-})}
+                  return (
+                    <Link
+                      key={pageNumber}
+                      href={`?page=${pageNumber}`}
+                      prefetch={false}
+                      aria-current={active ? "page" : undefined}
+                      style={{
+                        minWidth: "38px",
+                        padding: "9px 10px",
+                        textAlign: "center",
+                        border: `1px solid ${
+                          active ? "#f5b942" : "#2d313a"
+                        }`,
+                        borderRadius: "12px",
+                        background: active
+                          ? "#f5b942"
+                          : "#1b1e25",
+                        color: active ? "#101216" : "#f3f4f6",
+                        fontWeight: active ? 700 : 400,
+                        fontSize: "13px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      {pageNumber}
+                    </Link>
+                  );
+                }
+              )}
 
-    {page < totalPages && (
-      <Link
-        href={`?page=${page + 1}`}
-        prefetch={false}
-        style={{
-          padding: "9px 12px",
-          border: "1px solid #d8d8d8",
-          borderRadius: "7px",
-          color: "#171717",
-          background: "#ffffff",
-          textDecoration: "none",
-        }}
-      >
-        Next →
-      </Link>
-    )}
-  </nav>
-)}
+              {page < totalPages && (
+                <Link
+                  href={`?page=${page + 1}`}
+                  prefetch={false}
+                  style={{
+                    padding: "9px 14px",
+                    border: "1px solid #2d313a",
+                    borderRadius: "12px",
+                    color: "#f3f4f6",
+                    background: "#1b1e25",
+                    fontSize: "13px",
+                    textDecoration: "none",
+                  }}
+                >
+                  Next →
+                </Link>
+              )}
+            </nav>
+          )}
         </section>
 
         <section
           style={{
-            background: "#ffffff",
-            border: "1px solid #e1e1e1",
+            background: "#1b1e25",
+            border: "1px solid #2d313a",
             borderRadius: "12px",
-            padding: "28px",
+            padding: "26px",
           }}
         >
           <h2
             style={{
-              fontSize: "24px",
+              fontSize: "20px",
+              fontWeight: 700,
               margin: "0 0 12px",
             }}
           >
@@ -1120,29 +1144,43 @@ try {
 
           <p
             style={{
-              color: "#5f5f5f",
+              color: "#9ca3af",
+              fontSize: "14px",
               lineHeight: 1.7,
-              margin: "0 0 14px",
+              margin: "0 0 12px",
             }}
           >
-            Salvage VIN History maintains an independent archive of historical
-            vehicle auction records. {vehicleName} records may include final
-            auction bids, mileage, reported damage, auction location, VIN
-            information and archived vehicle photos when available.
+            AutoAuction archives historical vehicle auction records
+            from Copart and IAAI. Available records may include
+            final bids, mileage, reported damage, auction dates,
+            VIN information and archived vehicle photos.
           </p>
 
           <p
             style={{
-              color: "#5f5f5f",
+              color: "#9ca3af",
+              fontSize: "14px",
               lineHeight: 1.7,
-              margin: 0,
+              margin: "0 0 18px",
             }}
           >
-            Auction records are historical reference information and should
-            not be treated as a current vehicle condition report or appraisal.
-            Open an individual VIN history page to review all auction
-            appearances currently available in the archive.
+            Historical auction records should not be treated as
+            a current vehicle condition report or appraisal.
+            Open an individual auction lot to review its
+            available historical information.
           </p>
+
+          <Link
+            href={`/vehicles/${makeSlug.toLowerCase()}`}
+            style={{
+              color: "#f5b942",
+              fontSize: "14px",
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            Browse all {config.makeName} auction records →
+          </Link>
         </section>
       </div>
     </main>

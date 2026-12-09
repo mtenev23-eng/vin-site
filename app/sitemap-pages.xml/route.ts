@@ -4,6 +4,7 @@ import {
 } from "../../utils/vehicle-models";
 
 import { supabase } from "../../utils/supabase/client";
+import { PUBLISHED_MAKES, isPublishedMake } from "../../utils/publishedMakes";
 export const revalidate = 86400;
 const BASE_URL = "https://salvagevinhistory.com";
 const BATCH_SIZE = 1000;
@@ -119,9 +120,14 @@ async function fetchAllVehicles() {
   const { count, error: countError } = await supabase
     .from("vehicles")
     .select("*", {
-      count: "exact",
-      head: true,
-    });
+  count: "exact",
+  head: true,
+})
+.or(
+  PUBLISHED_MAKES
+    .map((make) => `make.ilike.${make}`)
+    .join(",")
+);
 
   if (countError) {
     console.error(
@@ -176,6 +182,11 @@ async function fetchAllVehicles() {
         const { data, error } = await supabase
           .from("vehicles")
           .select("make, model, created_at")
+.or(
+  PUBLISHED_MAKES
+    .map((make) => `make.ilike.${make}`)
+    .join(",")
+)
           .order("created_at", {
             ascending: true,
           })
@@ -211,7 +222,8 @@ export async function GET() {
   { url: `${BASE_URL}/faq` },
   { url: `${BASE_URL}/removal-policy` },
 ];
-  for (const makeSlug of Object.values(MAKE_SLUGS)) {
+  for (const [make, makeSlug] of Object.entries(MAKE_SLUGS)) {
+  if (!isPublishedMake(make)) continue;
     urls.push({
       url: `${BASE_URL}/vehicles/${makeSlug}`,
     });

@@ -1,11 +1,25 @@
+
 "use client";
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+
+const inputClass =
+  "w-full rounded-lg border border-[#414650] bg-[#101216] px-4 py-3.5 text-sm text-[#f3f4f6] outline-none transition-colors placeholder:text-[#6b7280] focus:border-[#f5b942]";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-[#f3f4f6]";
 
 export default function RequestPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#101216] p-10 text-center text-[#9ca3af]">
+          Loading...
+        </div>
+      }
+    >
       <RequestForm />
     </Suspense>
   );
@@ -23,7 +37,9 @@ function RequestForm() {
   const [statusMessage, setStatusMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
 
     setIsSubmitting(true);
@@ -59,178 +75,273 @@ function RequestForm() {
       setRequestType("correction");
       setMessage("");
     } catch (error) {
-      setStatusMessage("Something went wrong while submitting the form.");
+      setStatusMessage(
+        "Something went wrong while submitting the form."
+      );
     }
 
     setIsSubmitting(false);
   }
 
   return (
-    <main
-  className="request-page"
-  style={{
-    minHeight: "100vh",
-        backgroundColor: "#f8f9fb",
-        padding: "40px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-  className="request-card"
-  style={{
-    maxWidth: "800px",
-          margin: "0 auto",
-          backgroundColor: "white",
-          padding: "32px",
-          borderRadius: "18px",
-          boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
-        }}
-      >
-        <h1
-  className="request-title"
-  style={{ fontSize: "36px", marginTop: 0, marginBottom: "12px" }}
->
-          Request Correction or Removal
-        </h1>
+    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
 
-        <p style={{ color: "#555", lineHeight: 1.6, marginBottom: "28px" }}>
-          Use this form to request a correction, update, or removal review for a
-          vehicle record.
-        </p>
+      {/* HERO */}
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "18px" }}>
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}>
-              VIN Number
-            </label>
-            <input
-              type="text"
-              value={vin}
-              onChange={(e) => setVin(e.target.value.toUpperCase())}
-              placeholder="Enter VIN"
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "14px",
-                borderRadius: "10px",
-                border: "1px solid #ccc",
-                fontSize: "16px",
-              }}
-            />
+      <section className="border-b border-[#2d313a] bg-[#1b1e25]">
+        <div className="mx-auto max-w-[1240px] px-6 py-10">
+
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#f5b942]">
+            Vehicle Record Support
           </div>
 
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}>
-              Your Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "14px",
-                borderRadius: "10px",
-                border: "1px solid #ccc",
-                fontSize: "16px",
-              }}
-            />
-          </div>
+          <h1 className="mb-3 text-3xl font-bold tracking-tight md:text-[40px]">
+            Request Correction or Removal
+          </h1>
 
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}>
-              Contact Info
-            </label>
-            <input
-              type="text"
-              value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="Email, phone, or Viber"
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "14px",
-                borderRadius: "10px",
-                border: "1px solid #ccc",
-                fontSize: "16px",
-              }}
-            />
-          </div>
+          <p className="max-w-[720px] text-sm leading-7 text-[#9ca3af]">
+            Submit a request to correct, update or review the
+            removal of an archived vehicle auction record.
+          </p>
 
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}>
-              Request Type
-            </label>
-            <select
-              value={requestType}
-              onChange={(e) => setRequestType(e.target.value)}
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "14px",
-                borderRadius: "10px",
-                border: "1px solid #ccc",
-                fontSize: "16px",
-              }}
-            >
-              <option value="correction">Correction</option>
-              <option value="update">Update</option>
-              <option value="removal">Removal Review</option>
-            </select>
-          </div>
+        </div>
+      </section>
 
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: 600 }}>
-              Message
-            </label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Describe your request"
-              rows={6}
-              style={{
-                width: "100%",
-                boxSizing: "border-box",
-                padding: "14px",
-                borderRadius: "10px",
-                border: "1px solid #ccc",
-                fontSize: "16px",
-                resize: "vertical",
-              }}
-            />
-          </div>
+      {/* FORM CONTENT */}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            style={{
-              padding: "15px",
-              borderRadius: "12px",
-              border: "none",
-              backgroundColor: isSubmitting ? "#555" : "black",
-              color: "white",
-              fontSize: "16px",
-              cursor: isSubmitting ? "not-allowed" : "pointer",
-            }}
-          >
-            {isSubmitting ? "Submitting..." : "Submit Request"}
-          </button>
+      <div className="mx-auto max-w-[800px] px-6 py-10 md:py-12">
 
-          {statusMessage && (
-            <p
-              style={{
-                marginTop: "8px",
-                color: statusMessage.toLowerCase().includes("successfully")
-                  ? "green"
-                  : "red",
-              }}
-            >
-              {statusMessage}
+        <div className="rounded-xl border border-[#2d313a] bg-[#1b1e25] p-6 md:p-8">
+
+          <div className="mb-7 border-b border-[#2d313a] pb-6">
+
+            <h2 className="mb-2 text-xl font-bold">
+              Vehicle Record Request
+            </h2>
+
+            <p className="text-sm leading-6 text-[#9ca3af]">
+              Provide the vehicle identification number and
+              details of your request below.
             </p>
-          )}
-        </form>
+
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="grid gap-6"
+          >
+
+            {/* VIN */}
+
+            <div>
+              <label htmlFor="vin" className={labelClass}>
+                Vehicle Identification Number (VIN)
+              </label>
+
+              <input
+                id="vin"
+                type="text"
+                value={vin}
+                onChange={(e) =>
+                  setVin(e.target.value.toUpperCase())
+                }
+                placeholder="Enter 17-character VIN"
+                className={`${inputClass} font-mono`}
+              />
+
+              <p className="mt-2 text-xs text-[#9ca3af]">
+                Enter the VIN associated with the auction record.
+              </p>
+            </div>
+
+            {/* CONTACT DETAILS */}
+
+            <div className="grid gap-5 md:grid-cols-2">
+
+              <div>
+                <label htmlFor="name" className={labelClass}>
+                  Your Name
+                </label>
+
+                <input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your name"
+                  autoComplete="name"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact" className={labelClass}>
+                  Contact Information
+                </label>
+
+                <input
+                  id="contact"
+                  type="text"
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
+                  placeholder="Email, phone, or Viber"
+                  className={inputClass}
+                />
+              </div>
+
+            </div>
+
+            {/* REQUEST TYPE */}
+
+            <div>
+              <label htmlFor="requestType" className={labelClass}>
+                Request Type
+              </label>
+
+              <select
+                id="requestType"
+                value={requestType}
+                onChange={(e) =>
+                  setRequestType(e.target.value)
+                }
+                className={inputClass}
+                style={{ colorScheme: "dark" }}
+              >
+                <option value="correction">
+                  Correction
+                </option>
+
+                <option value="update">
+                  Update
+                </option>
+
+                <option value="removal">
+                  Removal Review
+                </option>
+              </select>
+            </div>
+
+            {/* REMOVAL INFORMATION */}
+
+            {requestType === "removal" && (
+              <div className="rounded-lg border border-[#414650] bg-[#101216] p-5">
+
+                <h3 className="mb-2 text-sm font-bold text-[#f5b942]">
+                  Removal Review Information
+                </h3>
+
+                <p className="mb-3 text-sm leading-6 text-[#9ca3af]">
+                  Submitting this form does not automatically
+                  remove a vehicle record. Removal requests
+                  are subject to review and applicable
+                  verification requirements.
+                </p>
+
+                <Link
+                  href="/removal-policy"
+                  className="text-sm font-semibold text-[#f5b942] hover:underline"
+                >
+                  Read our Removal Policy →
+                </Link>
+
+              </div>
+            )}
+
+            {/* MESSAGE */}
+
+            <div>
+              <label htmlFor="message" className={labelClass}>
+                Request Details
+              </label>
+
+              <textarea
+                id="message"
+                value={message}
+                onChange={(e) =>
+                  setMessage(e.target.value)
+                }
+                placeholder="Describe your request and provide any relevant information..."
+                rows={6}
+                className={`${inputClass} resize-y`}
+              />
+            </div>
+
+            {/* SUBMIT */}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full cursor-pointer rounded-lg bg-[#f5b942] px-5 py-4 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSubmitting
+                ? "Submitting..."
+                : "Submit Request →"}
+            </button>
+
+            {/* STATUS MESSAGE */}
+
+            {statusMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`rounded-lg border p-4 text-sm leading-6 ${
+                  statusMessage
+                    .toLowerCase()
+                    .includes("successfully")
+                    ? "border-[#166534] bg-[#14251c] text-[#86efac]"
+                    : "border-[#7f1d1d] bg-[#2b181b] text-[#fca5a5]"
+                }`}
+              >
+                {statusMessage}
+              </div>
+            )}
+
+          </form>
+
+        </div>
+
+        {/* SUPPORT LINKS */}
+
+        <div className="mt-6 rounded-xl border border-[#2d313a] bg-[#1b1e25] p-6">
+
+          <h2 className="mb-2 text-base font-bold">
+            Need more information?
+          </h2>
+
+          <p className="mb-4 text-sm leading-6 text-[#9ca3af]">
+            Learn more about archived vehicle records,
+            removal eligibility and processing requirements.
+          </p>
+
+          <div className="flex flex-wrap gap-5">
+
+            <Link
+              href="/removal-policy"
+              className="text-sm font-semibold text-[#f5b942] hover:underline"
+            >
+              Removal Policy →
+            </Link>
+
+            <Link
+              href="/faq"
+              className="text-sm font-semibold text-[#f5b942] hover:underline"
+            >
+              Frequently Asked Questions →
+            </Link>
+
+          </div>
+
+        </div>
+
+        <div className="mt-7">
+          <Link
+            href="/"
+            className="text-sm font-semibold text-[#9ca3af] hover:text-[#f5b942]"
+          >
+            ← Return to AutoAuction
+          </Link>
+        </div>
+
       </div>
     </main>
   );

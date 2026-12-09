@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "../../utils/supabase/client";
+import { PUBLISHED_MAKES } from "../../utils/publishedMakes";
 export async function generateMetadata({
   searchParams,
 }: {
@@ -108,9 +109,16 @@ if (currentPage > MAX_ARCHIVE_PAGES) {
       final_bid,
       auction_date,
       mileage,
-      primary_damage,
-      image_urls
+            primary_damage,
+      image_urls,
+      vehicle:vehicles!inner(make)
     `)
+    .or(
+      PUBLISHED_MAKES
+        .map((make) => `make.ilike.${make}`)
+        .join(","),
+      { referencedTable: "vehicle" }
+    )
     .not("auction_date", "is", null)
     .order("auction_date", {
       ascending: false,
@@ -181,366 +189,57 @@ if (currentPage > 1 && (!lots || lots.length === 0)) {
   .sort((a, b) => a - b);
 
   return (
-    <main
-      style={{
-        background: "#f6f7f8",
-        minHeight: "100vh",
-        color: "#171717",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <section
-  className="recent-auctions-content"
-  style={{
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "48px 24px 70px",
-  }}
->
-        <div style={{ marginBottom: "30px" }}>
-          <div
-            style={{
-              fontSize: "12px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              letterSpacing: "1px",
-              color: "#666",
-              marginBottom: "8px",
-            }}
-          >
-            Auction Archive
-          </div>
-
-          <h1
-  className="recent-auctions-title"
-  style={{
-    fontSize: "38px",
-              margin: "0 0 10px",
-            }}
-          >
-            Recent Auction Sales
-          </h1>
-
-          <p
-            style={{
-              color: "#666",
-              fontSize: "16px",
-              lineHeight: 1.6,
-              margin: 0,
-            }}
-          >
-            Browse archived Copart and IAAI vehicle
-            auction records by VIN, lot number and
-            auction date.
-          </p>
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      <section className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto max-w-[1440px] px-6 py-10 lg:px-8">
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--accent)]">Auction Archive</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Recent Auction Results</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">Explore recently archived Copart and IAAI auction records, including final bids, mileage and reported damage.</p>
         </div>
-
-        <div
-  className="recent-auctions-grid"
-  style={{
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fit, minmax(250px, 1fr))",
-    gap: "20px",
-  }}
->
+      </section>
+      <section className="recent-auctions-content mx-auto max-w-[1440px] px-6 py-8 lg:px-8">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div><h2 className="text-xl font-bold">Latest Auction Records</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">{(lots || []).length} auction records on this page</p></div>
+          <span className="text-sm text-[var(--text-secondary)]">Page {currentPage}</span>
+        </div>
+        {(!lots || lots.length === 0) && <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-[var(--text-secondary)]">No auction records available.</p>}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {(lots || []).map((lot) => {
             const vehicle = vehicleMap.get(lot.vin);
-
-            const vehicleName = [
-              vehicle?.year,
-              vehicle?.make,
-              vehicle?.model,
-            ]
-              .filter(Boolean)
-              .join(" ");
-
+            const vehicleName = [vehicle?.year, vehicle?.make?.trim().toLowerCase() === "bmw" ? "BMW" : vehicle?.make, vehicle?.model].filter(Boolean).join(" ");
             const lotUrl = `/lot/${lot.auction_source.toLowerCase()}/${lot.lot_number}`;
-
             return (
-              <article
-  key={`${lot.auction_source}-${lot.lot_number}`}
-  className="recent-auction-card"
-  style={{
-                  background: "#ffffff",
-                  border: "1px solid #e1e1e1",
-                  borderRadius: "12px",
-                  overflow: "hidden",
-                }}
-              >
-                <Link
-                  href={lotUrl}
-                  prefetch={false}
-                  style={{
-                    color: "inherit",
-                    textDecoration: "none",
-                  }}
-                >
-                  <div
-                    style={{
-                      height: "190px",
-                      background: "#e9e9e9",
-                    }}
-                  >
-                    {lot.image_urls &&
-                    lot.image_urls.length > 0 ? (
-                      <img
-                        src={lot.image_urls[0]}
-                        alt={
-                          vehicleName ||
-                          `Auction lot ${lot.lot_number}`
-                        }
-                        loading="lazy"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          height: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#777",
-                        }}
-                      >
-                        No photo available
-                      </div>
-                    )}
-                  </div>
+              <article key={`${lot.auction_source}-${lot.lot_number}`} className="recent-auction-card flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-hover)]">
+                <Link href={lotUrl} prefetch={false} className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-elevated)]">
+                  {lot.image_urls?.length ? <img src={lot.image_urls[0]} alt={vehicleName || `Auction lot ${lot.lot_number}`} loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">No photo available</div>}
+                  <span className="absolute left-3 top-3 rounded-full bg-[#101216]/90 px-3 py-1 text-xs font-bold text-white">{lot.auction_source}</span>
                 </Link>
-
-                <div style={{ padding: "18px" }}>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      fontWeight: "bold",
-                      color: "#666",
-                      marginBottom: "7px",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.5px",
-                    }}
-                  >
-                    {lot.auction_source} •{" "}
-                    {formatDate(lot.auction_date)}
+                <div className="flex flex-1 flex-col p-4">
+                  <p className="mb-2 text-xs text-[var(--text-secondary)]">{formatDate(lot.auction_date)}</p>
+                  <h2 className="mb-4 text-lg font-bold leading-tight"><Link href={lotUrl} prefetch={false} className="hover:text-[var(--accent)]">{vehicleName || `VIN ${lot.vin}`}</Link></h2>
+                  <div className="space-y-2 border-t border-[var(--border)] pt-3 text-xs">
+                    <div className="flex justify-between gap-3"><span className="text-[var(--text-secondary)]">Lot</span><strong>#{lot.lot_number}</strong></div>
+                    <div className="flex justify-between gap-3"><span className="text-[var(--text-secondary)]">Mileage</span><strong>{lot.mileage == null ? "Not available" : `${lot.mileage.toLocaleString("en-US")} mi`}</strong></div>
+                    <div className="flex justify-between gap-3"><span className="text-[var(--text-secondary)]">Damage</span><strong className="min-w-0 break-words text-right">{lot.primary_damage || "Not available"}</strong></div>
+                    <div className="break-all text-[var(--text-secondary)]">VIN: <Link href={lotUrl} prefetch={false} className="font-mono text-[var(--text-primary)] hover:text-[var(--accent)]">{lot.vin}</Link></div>
                   </div>
-
-                  <Link
-                    href={lotUrl}
-                    prefetch={false}
-                    style={{
-                      color: "#171717",
-                      textDecoration: "none",
-                    }}
-                  >
-                    <h2
-                      style={{
-                        fontSize: "19px",
-                        lineHeight: 1.3,
-                        margin: "0 0 14px",
-                      }}
-                    >
-                      {vehicleName || `VIN ${lot.vin}`}
-                    </h2>
-                  </Link>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "12px",
-                      alignItems: "flex-end",
-                    }}
-                  >
-                    <div>
-                      <div
-                        style={{
-                          fontSize: "12px",
-                          color: "#777",
-                          marginBottom: "3px",
-                        }}
-                      >
-                        Final Bid
-                      </div>
-
-                      <strong style={{ fontSize: "19px" }}>
-                        {formatPrice(lot.final_bid)}
-                      </strong>
-                    </div>
-
-                    <div style={{ textAlign: "right" }}>
-                      <div
-                        style={{
-                          fontSize: "12px",
-                          color: "#777",
-                          marginBottom: "3px",
-                        }}
-                      >
-                        Lot
-                      </div>
-
-                      <strong>#{lot.lot_number}</strong>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      borderTop: "1px solid #eeeeee",
-                      marginTop: "16px",
-                      paddingTop: "13px",
-                      fontSize: "13px",
-                      color: "#666",
-                    }}
-                  >
-                    <div>
-                      VIN:{" "}
-                      <Link
-                        href={lotUrl}
-                        prefetch={false}
-                        style={{
-                          color: "#171717",
-                          fontWeight: "600",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        {lot.vin}
-                      </Link>
-                    </div>
-
-                    {lot.primary_damage && (
-                      <div style={{ marginTop: "6px" }}>
-                        Damage: {lot.primary_damage}
-                      </div>
-                    )}
-                  </div>
+                  <div className="mt-auto pt-4"><p className="text-xs text-[var(--text-secondary)]">Final bid</p><p className="text-xl font-bold text-[var(--accent)]">{formatPrice(lot.final_bid)}</p></div>
+                  <Link href={lotUrl} prefetch={false} className="mt-4 rounded-lg border border-[var(--border-hover)] px-3 py-2.5 text-center text-sm font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">View Auction Details →</Link>
                 </div>
               </article>
             );
           })}
         </div>
-
-        <div
-  style={{
-    marginTop: "40px",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: "8px",
-    flexWrap: "wrap",
-  }}
->
-  {currentPage > 1 && (
-    <Link
-      href={
-        currentPage === 2
-          ? "/recent-auctions"
-          : `/recent-auctions?page=${currentPage - 1}`
-      }
-      prefetch={false}
-      style={{
-        padding: "10px 14px",
-        border: "1px solid #ccc",
-        borderRadius: "7px",
-        background: "#ffffff",
-        color: "#171717",
-        textDecoration: "none",
-        fontWeight: "600",
-        fontSize: "14px",
-      }}
-    >
-      ← Previous
-    </Link>
-  )}
-
-  {paginationPages.map((page, index) => {
-    const previousPage = paginationPages[index - 1];
-    const showEllipsis =
-      previousPage && page - previousPage > 1;
-
-    const href =
-      page === 1
-        ? "/recent-auctions"
-        : `/recent-auctions?page=${page}`;
-
-    return (
-      <span
-        key={page}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-        }}
-      >
-        {showEllipsis && (
-          <span
-            style={{
-              color: "#777",
-              padding: "0 3px",
-            }}
-          >
-            …
-          </span>
-        )}
-
-        {page === currentPage ? (
-          <span
-            style={{
-              padding: "10px 14px",
-              border: "1px solid #171717",
-              borderRadius: "7px",
-              background: "#171717",
-              color: "#ffffff",
-              fontWeight: "700",
-              fontSize: "14px",
-            }}
-          >
-            {page}
-          </span>
-        ) : (
-          <Link
-            href={href}
-            prefetch={false}
-            style={{
-              padding: "10px 14px",
-              border: "1px solid #ccc",
-              borderRadius: "7px",
-              background: "#ffffff",
-              color: "#171717",
-              textDecoration: "none",
-              fontWeight: "600",
-              fontSize: "14px",
-            }}
-          >
-            {page}
-          </Link>
-        )}
-      </span>
-    );
-  })}
-
-  {currentPage < totalPages && (
-    <Link
-      href={`/recent-auctions?page=${currentPage + 1}`}
-      prefetch={false}
-      style={{
-        padding: "10px 14px",
-        border: "1px solid #ccc",
-        borderRadius: "7px",
-        background: "#ffffff",
-        color: "#171717",
-        textDecoration: "none",
-        fontWeight: "600",
-        fontSize: "14px",
-      }}
-    >
-      Next →
-    </Link>
-  )}
-</div>
+        <nav aria-label="Auction results pagination" className="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm">
+          {currentPage > 1 && <Link href={currentPage === 2 ? "/recent-auctions" : `/recent-auctions?page=${currentPage - 1}`} prefetch={false} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 hover:text-[var(--accent)]">← Previous</Link>}
+          {paginationPages.map((page, index) => (
+            <span key={page} className="flex items-center gap-2">
+              {index > 0 && page - paginationPages[index - 1] > 1 && <span className="text-[var(--text-secondary)]">…</span>}
+              {page === currentPage ? <span aria-current="page" className="rounded-lg bg-[var(--accent)] px-4 py-2 font-bold text-[var(--accent-foreground)]">{page}</span> : <Link href={page === 1 ? "/recent-auctions" : `/recent-auctions?page=${page}`} prefetch={false} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 hover:text-[var(--accent)]">{page}</Link>}
+            </span>
+          ))}
+          {currentPage < totalPages && <Link href={`/recent-auctions?page=${currentPage + 1}`} prefetch={false} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 hover:text-[var(--accent)]">Next →</Link>}
+        </nav>
       </section>
     </main>
   );

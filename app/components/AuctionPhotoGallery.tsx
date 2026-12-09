@@ -28,7 +28,7 @@ export default function AuctionPhotoGallery({
 
   if (!images.length) {
     return (
-      <div style={{ background: "#f3f3f3", padding: "70px 20px", textAlign: "center", color: "#666" }}>
+      <div style={{ background: "var(--surface)", padding: "70px 20px", textAlign: "center", color: "var(--text-secondary)" }}>
         No photos available for this auction.
       </div>
     );
@@ -39,7 +39,7 @@ export default function AuctionPhotoGallery({
 
   return (
     <div style={{ minWidth: 0, padding: "0 0 16px" }}>
-      <div style={{ background: "#f3f3f3", border: "1px solid #e2e2e2", borderRadius: "12px", overflow: "hidden" }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "12px", overflow: "hidden" }}>
         <img src={images[0]} alt={photoAlt(0)} onClick={() => setSelectedIndex(0)}
           style={{ width: "100%", maxHeight: "700px", objectFit: "contain", display: "block", cursor: "pointer" }} />
       </div>
@@ -48,7 +48,7 @@ export default function AuctionPhotoGallery({
           {visibleImages.map((src, index) => (
             <button type="button" key={`${src}-${index}`} onClick={() => setSelectedIndex(index + 1)}
               aria-label={`Open auction photo ${index + 2}`}
-              style={{ padding: 0, border: "1px solid #e5e5e5", borderRadius: "9px", overflow: "hidden", cursor: "pointer", background: "#f3f3f3" }}>
+              style={{ padding: 0, border: "1px solid var(--border)", borderRadius: "9px", overflow: "hidden", cursor: "pointer", background: "var(--surface)" }}>
               <img src={src} alt={photoAlt(index + 1)} loading="lazy"
                 style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }} />
             </button>
@@ -57,7 +57,16 @@ export default function AuctionPhotoGallery({
       )}
       {images.length > previewCount + 1 && (
         <button type="button" onClick={() => setExpanded(value => !value)}
-          style={{ marginTop: "12px", padding: "10px 16px", background: "#fff", border: "1px solid #d5d5d5", borderRadius: "8px", fontWeight: 700, cursor: "pointer" }}>
+          style={{
+  marginTop: "12px",
+  padding: "12px 20px",
+  background: "var(--accent)",
+  color: "var(--accent-foreground)",
+  border: "1px solid var(--accent)",
+  borderRadius: "8px",
+  fontWeight: 700,
+  cursor: "pointer"
+}}>
           {expanded ? "Show fewer photos" : `View all ${images.length} photos`}
         </button>
       )}

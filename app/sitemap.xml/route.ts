@@ -1,35 +1,45 @@
 import { supabase } from "../../utils/supabase/client";
+import { PUBLISHED_MAKES } from "../../utils/publishedMakes";
+import { unstable_cache } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
 const BASE_URL = "https://salvagevinhistory.com";
-const SITEMAP_SIZE = 1000;
+
+const getPublishedSitemapPages = unstable_cache(
+  async (makes: string[]) => {
+    const { data, error } = await supabase.rpc(
+      "get_published_sitemap_pages",
+      {
+        p_published_makes: makes,
+      }
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    return (data || []).map(
+      (row: { sitemap_page: number }) => row.sitemap_page
+    );
+  },
+  ["published-sitemap-pages-v1"],
+  {
+    revalidate: 86400,
+    tags: ["published-sitemap-pages"],
+  }
+);
 
 export async function GET() {
   try {
-    const { data: latestLots, error: lotError } = await supabase
-      .from("auction_lots")
-      .select("id")
-      .in("auction_source", ["COPART", "IAAI"])
-      .order("id", { ascending: false })
-      .limit(1);
-
-    if (lotError) {
-      console.error("Sitemap LOT error:", JSON.stringify(lotError));
-      return new Response("Could not generate sitemap index", {
-        status: 500,
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
-
-    const maxLotId = latestLots?.[0]?.id || 0;
-    const lotSitemapCount = Math.ceil(maxLotId / SITEMAP_SIZE);
+    const pages = await getPublishedSitemapPages(
+      PUBLISHED_MAKES
+    );
 
     const sitemapUrls = [
       `${BASE_URL}/sitemap-pages.xml`,
-      ...Array.from(
-        { length: lotSitemapCount },
-        (_, index) => `${BASE_URL}/sitemap-lots/${index + 1}`
+      ...pages.map(
+        (page: number) => `${BASE_URL}/sitemap-lots/${page}`
       ),
     ];
 
@@ -52,7 +62,8 @@ ${sitemapUrls
       },
     });
   } catch (error) {
-    console.error("Unexpected sitemap error:", error);
+    console.error("Sitemap index error:", error);
+
     return new Response("Could not generate sitemap index", {
       status: 500,
       headers: { "Cache-Control": "no-store" },

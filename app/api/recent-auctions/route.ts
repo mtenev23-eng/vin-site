@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../utils/supabase/client";
+import { PUBLISHED_MAKES } from "../../../utils/publishedMakes";
 
 export async function GET() {
-  
-
   const { data: lots, error } = await supabase
     .from("auction_lots")
     .select(`
@@ -14,15 +13,25 @@ export async function GET() {
       auction_date,
       mileage,
       primary_damage,
-      image_urls
+      image_urls,
+      vehicle:vehicles!inner (
+        vin,
+        year,
+        make,
+        model
+      )
     `)
+    .or(
+      PUBLISHED_MAKES
+        .map((make) => `make.ilike.${make}`)
+        .join(","),
+      { referencedTable: "vehicle" }
+    )
     .not("auction_date", "is", null)
     .order("auction_date", {
       ascending: false,
     })
     .limit(12);
-
- 
 
   if (error) {
     console.error("Recent auctions error:", error);
@@ -33,46 +42,5 @@ export async function GET() {
     );
   }
 
-  if (!lots || lots.length === 0) {
-    return NextResponse.json([]);
-  }
-
-  const vins = [...new Set(lots.map((lot) => lot.vin))];
-
-  
-
-  const { data: vehicles, error: vehicleError } =
-    await supabase
-      .from("vehicles")
-      .select("vin, year, make, model")
-      .in("vin", vins);
-
- 
-
-  if (vehicleError) {
-    console.error(
-      "Recent auction vehicle error:",
-      vehicleError
-    );
-
-    return NextResponse.json(
-      { error: "Could not load vehicle information." },
-      { status: 500 }
-    );
-  }
-
-  const vehicleMap = new Map(
-    (vehicles || []).map((vehicle) => [
-      vehicle.vin,
-      vehicle,
-    ])
-  );
-
-  const results = lots.map((lot) => ({
-    ...lot,
-    vehicle: vehicleMap.get(lot.vin) || null,
-  }));
-
-
-  return NextResponse.json(results);
+  return NextResponse.json(lots || []);
 }

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import Image from "next/image";
 import "./globals.css";
-
+import SiteFooter from "./components/SiteFooter";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -61,50 +60,66 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body
-        className="min-h-full flex flex-col"
-        style={{
-          margin: 0,
-          color: "#171717",
-          background: "#ffffff",
-        }}
-      >
+      <body className="min-h-full flex flex-col">
         {/* GLOBAL HEADER */}
 
 <header className="site-header">
   <div className="site-header-inner">
-    {/* LOGO */}
 
     <Link href="/" className="site-logo-link">
-      <Image
-        src="/logo.png"
-        alt="Salvage VIN History"
-        width={300}
-        height={60}
-        priority
-        className="site-logo"
-      />
+      <div className="site-brand-icon">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 17h14" />
+          <path d="M5 17v2M19 17v2" />
+          <path d="M3 17v-5l3-6h12l3 6v5H3Z" />
+          <path d="M3 12h18" />
+          <path d="M7 14.5h.01M17 14.5h.01" />
+        </svg>
+      </div>
+
+      <span className="site-brand-name">
+        AUTO<span>AUCTION</span>
+      </span>
     </Link>
 
-    {/* NAVIGATION */}
-
     <nav className="site-nav" aria-label="Main navigation">
-      <Link href="/vin">VIN History</Link>
 
-      <Link href="/#recent-auctions">
-        Recent Auctions
+      <Link href="/recent-auctions">
+        Auction Results
+      </Link>
+
+      <Link href="/vin">
+        Vehicle History
       </Link>
 
       <Link href="/#browse-makes">
-        Browse Makes
+        Browse Vehicles
       </Link>
 
-      <Link href="/faq">FAQ</Link>
+      <Link href="/faq">
+        FAQ
+      </Link>
+
     </nav>
+
+    <Link href="/vin" className="site-header-cta">
+      Search Vehicles
+    </Link>
+
   </div>
 </header>
-
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

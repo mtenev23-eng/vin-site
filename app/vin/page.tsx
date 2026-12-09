@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabase } from "../../utils/supabase/client";
-
+import { PUBLISHED_MAKES } from "../../utils/publishedMakes";
 const PAGE_SIZE = 24;
 const MAX_ARCHIVE_PAGES = 300;
 const SITE_URL = "https://salvagevinhistory.com";
@@ -156,10 +156,11 @@ if (currentPage > MAX_ARCHIVE_PAGES) {
 const {
   data: vehicles,
   error: vehicleError,
-} = await supabase.rpc("search_vehicle_archive", {
+} = await supabase.rpc("search_published_vehicle_archive", {
   p_search: searchQuery,
   p_limit: PAGE_SIZE + 1,
   p_offset: from,
+  p_published_makes: PUBLISHED_MAKES,
 });
 
 if (vehicleError) {
@@ -243,470 +244,71 @@ const buildPageUrl = (page: number) => {
 
   
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#ffffff",
-        color: "#171717",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      {/* HERO */}
-
-      <section
-        style={{
-          background: "#f6f7f8",
-          borderBottom: "1px solid #e8e8e8",
-        }}
-      >
-       <div
-  className="vin-archive-hero"
-  style={{
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "55px 24px 50px",
-  }}
->
-          <div
-            style={{
-              fontSize: "13px",
-              fontWeight: "bold",
-              textTransform: "uppercase",
-              letterSpacing: "1px",
-              color: "#777",
-              marginBottom: "12px",
-            }}
-          >
-            Vehicle Auction Archive
-          </div>
-
-          <h1
-  className="vin-archive-title"
-  style={{
-              fontSize: "42px",
-              lineHeight: 1.1,
-              margin: "0 0 14px",
-              letterSpacing: "-0.5px",
-            }}
-          >
-            Browse VIN History
-          </h1>
-
-          <p
-            style={{
-              margin: 0,
-              maxWidth: "760px",
-              color: "#5f5f5f",
-              fontSize: "16px",
-              lineHeight: 1.7,
-            }}
-          >
-            Browse archived vehicle auction history by VIN.
-            Each vehicle history page brings together available
-            Copart and IAAI auction records, including archived
-            photos, sale information, mileage and reported damage.
-          </p>
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      <section className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-8 md:py-12">
+          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[var(--accent)]">Vehicle Auction Archive</p>
+          <h1 className="mb-3 text-3xl font-bold tracking-tight md:text-5xl">Vehicle History</h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] md:text-base">Explore historical Copart and IAAI auction records, including photos, final bids, mileage and reported damage.</p>
+          <form action="/vin" method="GET" className="mt-7 max-w-3xl">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input type="text" name="q" defaultValue={searchQuery} placeholder="Search by VIN, make, model, year or trim" aria-label="Search vehicle history archive" className="min-w-0 flex-1 rounded-[10px] border border-[var(--border-hover)] bg-[var(--background)] px-4 py-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[var(--accent)]" />
+              <button type="submit" className="cursor-pointer rounded-[10px] bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]">Search</button>
+            </div>
+            <p className="mt-3 text-xs text-[var(--text-secondary)]">Example: BMW M340i, BMW X5 or 2024 BMW</p>
+          </form>
         </div>
       </section>
-
-           <div
-  className="vin-archive-content"
-  style={{
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "38px 24px 80px",
-  }}
->
-        {/* SEARCH */}
-
-        <form
-          action="/vin"
-          method="GET"
-          style={{
-            marginBottom: "34px",
-          }}
-        >
-          <div
-  className="vin-archive-search-row"
-  style={{
-    display: "flex",
-    gap: "10px",
-    maxWidth: "760px",
-  }}
->
-            <input
-              type="text"
-              name="q"
-              defaultValue={searchQuery}
-              placeholder="Search by make, model, year or trim"
-              aria-label="Search vehicle history archive"
-              style={{
-                flex: 1,
-                minWidth: 0,
-                padding: "14px 16px",
-                border: "1px solid #cccccc",
-                borderRadius: "7px",
-                fontSize: "15px",
-                color: "#171717",
-                background: "#ffffff",
-              }}
-            />
-
-            <button
-              type="submit"
-              style={{
-                padding: "14px 22px",
-                border: "none",
-                borderRadius: "7px",
-                background: "#171717",
-                color: "#ffffff",
-                fontSize: "14px",
-                fontWeight: "bold",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Search
-            </button>
-          </div>
-
-          <div
-            style={{
-              marginTop: "9px",
-              color: "#777",
-              fontSize: "13px",
-            }}
-          >
-            Example: Tesla Model 3, BMW M340i or 2024 Ford
-          </div>
-        </form>
-
-        {/* RESULT COUNT */}
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "20px",
-            flexWrap: "wrap",
-            marginBottom: "24px",
-          }}
-        >
+      <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-8 md:py-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2
-  style={{
-    fontSize: "26px",
-    margin: "0 0 5px",
-  }}
->
-  {searchQuery
-    ? `Results for “${searchQuery}”`
-    : "Vehicle History Archive"}
-</h2>
-
-            <div
-              style={{
-                color: "#777",
-                fontSize: "14px",
-              }}
-            >
-        
-
-{searchQuery && (
-  <>
-    {" · "}
-    <Link
-      href="/vin"
-      style={{
-        color: "#171717",
-        fontWeight: "bold",
-        textDecoration: "none",
-      }}
-    >
-      Clear search
-    </Link>
-  </>
-)}
-            </div>
+            <h2 className="break-words text-2xl font-bold">{searchQuery ? `Results for “${searchQuery}”` : "Vehicle History Archive"}</h2>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">{archiveItems.length} vehicles on this page {searchQuery && <Link href="/vin" className="ml-3 font-semibold text-[var(--accent)] hover:underline">Clear search</Link>}</p>
           </div>
-
-          <div
-            style={{
-              color: "#777",
-              fontSize: "14px",
-            }}
-          >
-           Page {currentPage}
-          </div>
+          <span className="text-sm text-[var(--text-secondary)]">Page {currentPage}</span>
         </div>
-
-        {/* VEHICLE CARDS */}
-
-       <section
-  className="vin-archive-grid"
-  style={{
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fit, minmax(280px, 1fr))",
-    gap: "18px",
-  }}
->
+        {archiveItems.length === 0 && (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
+            <h3 className="text-xl font-bold">No matching vehicles found</h3>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">Try a different VIN, model or year.</p>
+            <Link href="/vin" className="mt-5 inline-block font-semibold text-[var(--accent)] hover:underline">Browse all vehicles</Link>
+          </div>
+        )}
+        <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {archiveItems.map(({ vehicle, lots }) => {
             const latestLot = lots[0] || null;
-            const lotUrl = latestLot
-              ? `/lot/${latestLot.auction_source.toLowerCase()}/${latestLot.lot_number}`
-              : null;
-
-            const vehicleName = [
-              vehicle.year,
-              vehicle.make,
-              vehicle.model,
-            ]
-              .filter(Boolean)
-              .join(" ");
-
-            const firstImage =
-              latestLot?.image_urls &&
-              latestLot.image_urls.length > 0
-                ? latestLot.image_urls[0]
-                : null;
-
+            const lotUrl = latestLot ? `/lot/${latestLot.auction_source.toLowerCase()}/${latestLot.lot_number}` : null;
+            const vehicleName = [vehicle.year, vehicle.make?.trim().toLowerCase() === "bmw" ? "BMW" : vehicle.make, vehicle.model].filter(Boolean).join(" ");
+            const firstImage = latestLot?.image_urls?.[0];
+            const photo = firstImage ? <img src={firstImage} alt={`${vehicleName || vehicle.vin} auction vehicle`} loading="lazy" className="aspect-[4/3] w-full object-cover" /> : <div className="flex aspect-[4/3] items-center justify-center bg-[var(--background)] text-sm text-[var(--text-secondary)]">No photo available</div>;
             return (
-              <article
-                key={vehicle.vin}
-                style={{
-                  border: "1px solid #e2e2e2",
-                  borderRadius: "10px",
-                  overflow: "hidden",
-                  background: "#ffffff",
-                }}
-              >
-                {firstImage && lotUrl && (
-                  <Link
-                    href={lotUrl!}
-                    prefetch={false}
-                    style={{
-                      display: "block",
-                      background: "#f3f3f3",
-                    }}
-                  >
-                    <img
-                      src={firstImage}
-                      alt={`${vehicleName || vehicle.vin} auction vehicle`}
-                      loading="lazy"
-                      style={{
-                        display: "block",
-                        width: "100%",
-                        height: "210px",
-                        objectFit: "cover",
-                      }}
-                    />
-                  </Link>
-                )}
-
-                <div
-                  style={{
-                    padding: "20px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: "#777",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.6px",
-                      marginBottom: "7px",
-                    }}
-                  >
-                    {lots.length} auction{" "}
-                    {lots.length === 1
-                      ? "record"
-                      : "records"}
-                  </div>
-
-                  <h2
-                    style={{
-                      fontSize: "20px",
-                      lineHeight: 1.3,
-                      margin: "0 0 7px",
-                    }}
-                  >
-                    {lotUrl ? (
-                      <Link
-                        href={lotUrl}
-                        prefetch={false}
-                        style={{
-                          color: "#171717",
-                          textDecoration: "none",
-                        }}
-                      >
-                        {vehicleName || "Archived Vehicle"}
-                      </Link>
-                    ) : (
-                      vehicleName || "Archived Vehicle"
-                    )}
-                  </h2>
-
-                  {vehicle.trim && (
-                    <div
-                      style={{
-                        color: "#666",
-                        fontSize: "14px",
-                        marginBottom: "10px",
-                      }}
-                    >
-                      {vehicle.trim}
-                    </div>
-                  )}
-
-                  <div
-                    style={{
-                      fontSize: "13px",
-                      color: "#555",
-                      marginBottom: "16px",
-                      wordBreak: "break-all",
-                    }}
-                  >
-                    VIN{" "}
-                    <strong
-                      style={{
-                        color: "#171717",
-                      }}
-                    >
-                      {vehicle.vin}
-                    </strong>
-                  </div>
-
-                  {latestLot && (
-                    <div
-                      style={{
-                        borderTop: "1px solid #eeeeee",
-                        paddingTop: "14px",
-                        marginBottom: "17px",
-                        display: "grid",
-                        gap: "7px",
-                        fontSize: "13px",
-                        color: "#666",
-                      }}
-                    >
-                      <div>
-                        Latest auction:{" "}
-                        <strong
-                          style={{
-                            color: "#171717",
-                          }}
-                        >
-                          {formatDate(
-                            latestLot.auction_date
-                          )}
-                        </strong>
-                      </div>
-
-                      <div>
-                        Final bid:{" "}
-                        <strong
-                          style={{
-                            color: "#171717",
-                          }}
-                        >
-                          {formatBid(
-                            latestLot.final_bid
-                          )}
-                        </strong>
-                      </div>
-
-                      {latestLot.primary_damage && (
-                        <div>
-                          Damage:{" "}
-                          <strong
-                            style={{
-                              color: "#171717",
-                            }}
-                          >
-                            {
-                              latestLot.primary_damage
-                            }
-                          </strong>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {lotUrl && <Link
-                    href={lotUrl}
-                    prefetch={false}
-                    style={{
-                      display: "inline-block",
-                      background: "#171717",
-                      color: "#ffffff",
-                      textDecoration: "none",
-                      fontWeight: "bold",
-                      fontSize: "13px",
-                      padding: "10px 14px",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    View Auction Lot →
-                  </Link>}
+              <article key={vehicle.vin} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-hover)]">
+                <div className="relative">
+                  {lotUrl ? <Link href={lotUrl} prefetch={false} className="block">{photo}</Link> : photo}
+                  {latestLot && <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/80 px-2.5 py-1 text-xs font-bold uppercase text-white">{latestLot.auction_source}</span>}
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <p className="mb-2 text-xs text-[var(--text-secondary)]">{lots.length} auction {lots.length === 1 ? "record" : "records"}</p>
+                  <h3 className="break-words text-lg font-bold leading-tight">{lotUrl ? <Link href={lotUrl} prefetch={false} className="hover:text-[var(--accent)]">{vehicleName || "Archived Vehicle"}</Link> : vehicleName || "Archived Vehicle"}</h3>
+                  {vehicle.trim && <p className="mt-1 break-words text-sm text-[var(--text-secondary)]">{vehicle.trim}</p>}
+                  <p className="mt-3 break-all font-mono text-xs text-[var(--text-secondary)]">VIN: {vehicle.vin}</p>
+                  {latestLot && <div className="my-4 grid gap-2 border-t border-[var(--border)] pt-4 text-sm">
+                    <div className="flex flex-wrap justify-between gap-2"><span className="text-[var(--text-secondary)]">Latest auction</span><strong>{formatDate(latestLot.auction_date)}</strong></div>
+                    <div className="flex flex-wrap justify-between gap-2"><span className="text-[var(--text-secondary)]">Mileage</span><strong>{latestLot.mileage == null ? "Not available" : `${latestLot.mileage.toLocaleString()} mi`}</strong></div>
+                    {latestLot.primary_damage && <div className="flex flex-wrap justify-between gap-2"><span className="text-[var(--text-secondary)]">Damage</span><strong className="break-words">{latestLot.primary_damage}</strong></div>}
+                    <div className="mt-2"><p className="text-xs text-[var(--text-secondary)]">Final bid</p><p className="mt-1 text-2xl font-bold text-[var(--accent)]">{formatBid(latestLot.final_bid)}</p></div>
+                  </div>}
+                  {lotUrl && <Link href={lotUrl} prefetch={false} className="mt-auto block rounded-lg border border-[var(--border-hover)] px-3 py-3 text-center text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">View Auction Details →</Link>}
                 </div>
               </article>
             );
           })}
         </section>
-
-        
-{/* PAGINATION */}
-
-{(currentPage > 1 || hasNextPage) && (
-  <nav
-    aria-label="VIN archive pagination"
-    style={{
-      marginTop: "46px",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: "12px",
-    }}
-  >
-    {currentPage > 1 && (
-      <Link
-        href={buildPageUrl(currentPage - 1)}
-        prefetch={false}
-        style={{
-          padding: "10px 16px",
-          border: "1px solid #ddd",
-          borderRadius: "6px",
-          color: "#171717",
-          textDecoration: "none",
-        }}
-      >
-        ← Previous
-      </Link>
-    )}
-
-    <span style={{ color: "#777", fontSize: "14px" }}>
-      Page {currentPage}
-    </span>
-
-    {hasNextPage && currentPage < MAX_ARCHIVE_PAGES && (
-      <Link
-        href={buildPageUrl(currentPage + 1)}
-        prefetch={false}
-        style={{
-          padding: "10px 16px",
-          border: "1px solid #ddd",
-          borderRadius: "6px",
-          color: "#171717",
-          textDecoration: "none",
-        }}
-      >
-        Next →
-      </Link>
-    )}
-  </nav>
-)}
-
+        {(currentPage > 1 || (hasNextPage && currentPage < MAX_ARCHIVE_PAGES)) && <nav aria-label="VIN archive pagination" className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          {currentPage > 1 && <Link href={buildPageUrl(currentPage - 1)} prefetch={false} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold hover:border-[var(--accent)]">← Previous</Link>}
+          <span className="text-sm text-[var(--text-secondary)]">Page {currentPage}</span>
+          {hasNextPage && currentPage < MAX_ARCHIVE_PAGES && <Link href={buildPageUrl(currentPage + 1)} prefetch={false} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold hover:border-[var(--accent)]">Next →</Link>}
+        </nav>}
       </div>
     </main>
   );

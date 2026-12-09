@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../utils/supabase/client";
-
+import { PUBLISHED_MAKES } from "../../../utils/publishedMakes";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
@@ -14,7 +14,9 @@ export async function GET(request: Request) {
   }
 
   const query = rawQuery.toUpperCase();
-
+const publishedMakeFilter = PUBLISHED_MAKES
+  .map((make) => `make.ilike.${make}`)
+  .join(",");
   // ========================================
   // VIN SEARCH
   // ========================================
@@ -22,7 +24,8 @@ export async function GET(request: Request) {
   if (/^[A-HJ-NPR-Z0-9]{17}$/.test(query)) {
     const { data, error } = await supabase
       .from("auction_lots")
-      .select("auction_source, lot_number")
+     .select("auction_source, lot_number, vehicle:vehicles!inner(make)")
+.or(publishedMakeFilter, { referencedTable: "vehicle" })
       .eq("vin", query)
       .order("auction_date", { ascending: false, nullsFirst: false })
       .order("id", { ascending: false })
@@ -62,7 +65,8 @@ export async function GET(request: Request) {
   if (/^\d+$/.test(query)) {
     const { data, error } = await supabase
       .from("auction_lots")
-      .select("auction_source, lot_number")
+      .select("auction_source, lot_number, vehicle:vehicles!inner(make)")
+.or(publishedMakeFilter, { referencedTable: "vehicle" })
       .eq("lot_number", query);
 
     if (error) {

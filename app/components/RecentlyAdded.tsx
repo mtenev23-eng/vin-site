@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { supabase } from "../../utils/supabase/client";
-
+import { isPublishedMake } from "../../utils/publishedMakes";
 type RecentLot = {
   id: number;
   vin: string;
@@ -49,10 +49,12 @@ const getRecentlyAdded = unstable_cache(
       ((vehicles || []) as Vehicle[]).map((vehicle) => [vehicle.vin, vehicle])
     );
 
-    const candidates = recentLots.map((lot) => ({
-      ...lot,
-      vehicle: vehicleMap.get(lot.vin) || null,
-    }));
+    const candidates = recentLots
+  .map((lot) => ({
+    ...lot,
+    vehicle: vehicleMap.get(lot.vin) || null,
+  }))
+  .filter((lot) => isPublishedMake(lot.vehicle?.make));
 
     const selected: typeof candidates = [];
     const usedMakes = new Set<string>();
@@ -84,7 +86,7 @@ const getRecentlyAdded = unstable_cache(
       return b.id - a.id;
     });
   },
-  ["recently-added-auction-lots-v2"],
+  ["recently-added-published-lots-v1"],
   {
     revalidate: 300,
     tags: ["vin-recently-added"],

@@ -1,5 +1,5 @@
 import { supabase } from "../../../utils/supabase/client";
-
+import { PUBLISHED_MAKES } from "../../../utils/publishedMakes";
 const BASE_URL = "https://salvagevinhistory.com";
 const SITEMAP_SIZE = 1000;
 
@@ -23,7 +23,13 @@ export async function GET(
 
   const { data: lots, error } = await supabase
     .from("auction_lots")
-    .select("id, auction_source, lot_number")
+    .select("id, auction_source, lot_number, vehicle:vehicles!inner(make)")
+.or(
+  PUBLISHED_MAKES
+    .map((make) => `make.ilike.${make}`)
+    .join(","),
+  { referencedTable: "vehicle" }
+)
     .gte("id", fromId)
     .lte("id", toId)
     .in("auction_source", ["COPART", "IAAI"])

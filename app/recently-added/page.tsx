@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "../../utils/supabase/client";
-
+import { PUBLISHED_MAKES } from "../../utils/publishedMakes";
 const PAGE_SIZE = 24;
 const MAX_ARCHIVE_PAGES = 300;
 const BASE_URL = "https://salvagevinhistory.com";
@@ -67,7 +67,13 @@ export default async function RecentlyAddedPage({
 
   const { data, error } = await supabase
   .from("auction_lots")
-  .select("id, vin, auction_source, lot_number, created_at")
+  .select("id, vin, auction_source, lot_number, created_at, vehicle:vehicles!inner(make)")
+.or(
+  PUBLISHED_MAKES
+    .map((make) => `make.ilike.${make}`)
+    .join(","),
+  { referencedTable: "vehicle" }
+)
   .in("auction_source", ["COPART", "IAAI"])
   .order("created_at", { ascending: false })
   .order("id", { ascending: false })

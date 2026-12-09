@@ -8,6 +8,7 @@ import AuctionPhotoGallery from "../../../components/AuctionPhotoGallery";
 import RemoveListingButton from "../../../components/RemoveListingButton";
 import { slugifyModel } from "../../../../utils/vehicle-models";
 import { unstable_cache } from "next/cache";
+import { isPublishedMake } from "../../../../utils/publishedMakes";
 export const dynamic = "force-dynamic";
 type Vehicle = {
   vin: string;
@@ -70,7 +71,7 @@ const getLotRecord = cache(async function getLotRecord(
     console.error("Vehicle Supabase error:", vehicleError);
     throw new Error("Failed to load vehicle");
   }
-  if (!vehicle) return null;
+ if (!vehicle || !isPublishedMake(vehicle.make)) return null;
   const { data: otherLots, error: otherError } = await supabase
     .from("auction_lots")
     .select("*")
@@ -123,7 +124,7 @@ async function getSimilarLots(currentVin: string) {
       // Only link to auction records with a valid LOT destination.
       if (!row.auction_source || !row.lot_number) continue;
       if (row.vin === currentVin) continue;
-
+if (!isPublishedMake(row.make)) continue;
       if (!uniqueVins.has(row.vin)) {
         uniqueVins.set(row.vin, row);
       }
@@ -363,7 +364,7 @@ export async function generateMetadata({
   const record = await getLotRecord(source, lotNumber);
   if (!record) return { title: "Auction Lot Not Found", robots: { index: false, follow: true } };
   const { vehicle, lot } = record;
-  const vehicleName = [vehicle.year, vehicle.make, displayModel(vehicle.model)]
+  const vehicleName = [vehicle.year, titleCaseValue(vehicle.make), displayModel(vehicle.model)]
     .filter(Boolean).join(" ");
   const title = `${lot.vin} – ${vehicleName} Auction History`;
   const description = [
@@ -410,7 +411,7 @@ export default async function LotPage({
 
   const vehicleName = [
   vehicle.year,
-  vehicle.make,
+  titleCaseValue(vehicle.make),
   displayModel(vehicle.model),
 ]
   .filter(Boolean)
@@ -502,7 +503,7 @@ if (
       : "";
 
   const comparableLabel = `${comparableYearText}${
-    titleCaseValue(vehicle.make) || vehicle.make
+    titleCaseValue(vehicle.make)
   } ${
     titleCaseValue(displayModel(vehicle.model)) ||
     displayModel(vehicle.model)
@@ -589,9 +590,9 @@ const vehicleOverview = [
     <main
       style={{
         minHeight: "100vh",
-        fontFamily: "Arial, sans-serif",
-        color: "#171717",
-        background: "#ffffff",
+        fontFamily: "var(--font-geist-sans), Arial, sans-serif",
+        color: "#F3F4F6",
+        background: "#101216",
       }}
     >
       {/* VEHICLE HERO */}
@@ -600,19 +601,19 @@ const vehicleOverview = [
 
 <section
   style={{
-    background: "#f6f7f8",
-    borderBottom: "1px solid #e8e8e8",
+    background: "#1B1E25",
+    borderBottom: "1px solid #30343D",
   }}
 >
   <div
     className="vin-hero-inner"
     style={{
-      maxWidth: "1200px",
+      maxWidth: "1320px",
       margin: "0 auto",
-      padding: "48px 24px 44px",
+      padding: "30px 24px 28px",
       display: "grid",
       gridTemplateColumns: "minmax(0, 1fr) 420px",
-      gap: "70px",
+      gap: "36px",
       alignItems: "center",
     }}
   >
@@ -625,7 +626,7 @@ const vehicleOverview = [
           fontWeight: "bold",
           textTransform: "uppercase",
           letterSpacing: "1px",
-          color: "#666",
+          color: "#F5B942",
           marginBottom: "10px",
         }}
       >
@@ -636,7 +637,7 @@ const vehicleOverview = [
       
         className="vin-vehicle-title"
         style={{
-          fontSize: "42px",
+          fontSize: "36px",
           lineHeight: 1.12,
           margin: "0 0 12px",
           letterSpacing: "-0.5px",
@@ -645,7 +646,7 @@ const vehicleOverview = [
         {vehicleName || vehicle.vin}
       </h1>
 
-{makeSlug && vehicle.make && (
+{makeSlug && titleCaseValue(vehicle.make) && (
   <div
     style={{
       marginBottom: "14px",
@@ -655,12 +656,12 @@ const vehicleOverview = [
     <Link
       href={`/vehicles/${makeSlug}`}
       style={{
-        color: "#555",
+        color: "#F5B942",
         textDecoration: "underline",
         fontWeight: "600",
       }}
     >
-      Browse more {vehicle.make} auction records
+      Browse more {titleCaseValue(vehicle.make)} auction records
     </Link>
   </div>
 )}
@@ -670,7 +671,7 @@ const vehicleOverview = [
     style={{
       fontSize: "24px",
       fontWeight: "700",
-      color: "#2b2b2b",
+      color: "#C4CAD4",
       marginBottom: "22px",
       lineHeight: 1.2,
     }}
@@ -695,7 +696,7 @@ const vehicleOverview = [
       fontWeight: "900",
       textTransform: "uppercase",
       letterSpacing: "1px",
-      color: "#444",
+      color: "#C4CAD4",
     }}
   >
     VIN
@@ -704,9 +705,9 @@ const vehicleOverview = [
  <strong
   className="lot-vin-number"
   style={{
-    fontSize: "40px",
+    fontSize: "26px",
     lineHeight: 1.08,
-    color: "#171717",
+    color: "#F3F4F6",
     letterSpacing: "0.8px",
     fontWeight: "900",
   }}
@@ -721,7 +722,7 @@ const vehicleOverview = [
     <div
       className="vin-archive-snapshot"
       style={{
-        borderLeft: "1px solid #dddddd",
+        borderLeft: "1px solid #30343D",
         paddingLeft: "42px",
       }}
     >
@@ -731,7 +732,7 @@ const vehicleOverview = [
           fontWeight: "700",
           textTransform: "uppercase",
           letterSpacing: "1px",
-          color: "#777",
+          color: "#A1A7B3",
           marginBottom: "18px",
         }}
       >
@@ -760,7 +761,7 @@ const vehicleOverview = [
           <span
             style={{
               fontSize: "12px",
-              color: "#666",
+              color: "#A1A7B3",
             }}
           >
             {latestLot.auction_source} Lot Number
@@ -782,7 +783,7 @@ const vehicleOverview = [
           <span
             style={{
               fontSize: "12px",
-              color: "#666",
+              color: "#A1A7B3",
             }}
           >
             Archived Photos
@@ -806,7 +807,7 @@ const vehicleOverview = [
           <span
             style={{
               fontSize: "12px",
-              color: "#666",
+              color: "#A1A7B3",
             }}
           >
             Auction Source
@@ -820,7 +821,7 @@ const vehicleOverview = [
              fontSize: "21px",
               lineHeight: 1.2,
               marginBottom: "5px",
-              whiteSpace: "nowrap",
+              overflowWrap: "anywhere",
             }}
           >
             {latestLot?.auction_date
@@ -831,7 +832,7 @@ const vehicleOverview = [
           <span
             style={{
               fontSize: "12px",
-              color: "#666",
+              color: "#A1A7B3",
             }}
           >
             Auction Date
@@ -845,7 +846,7 @@ const vehicleOverview = [
       <div
   className="vin-page-content"
   style={{
-    maxWidth: "1200px",
+    maxWidth: "1320px",
     margin: "0 auto",
     padding: "34px 24px 80px",
   }}
@@ -857,10 +858,10 @@ const vehicleOverview = [
     style={{
       display: "grid",
       gridTemplateColumns: "minmax(0, 1.55fr) minmax(320px, 0.85fr)",
-      border: "1px solid #e2e2e2",
+      border: "1px solid #30343D",
       borderRadius: "14px",
       overflow: "hidden",
-      background: "#fff",
+      background: "#1B1E25",
       marginBottom: "20px",
     }}
   >
@@ -896,7 +897,7 @@ const vehicleOverview = [
           fontWeight: "700",
           textTransform: "uppercase",
           letterSpacing: "1px",
-          color: "#777",
+          color: "#A1A7B3",
           marginBottom: "8px",
         }}
       >
@@ -914,8 +915,8 @@ const vehicleOverview = [
       >
         <span
           style={{
-            background: "#171717",
-            color: "#fff",
+            background: "#F5B942",
+            color: "#101216",
             padding: "7px 10px",
             borderRadius: "6px",
             fontSize: "12px",
@@ -929,7 +930,7 @@ const vehicleOverview = [
 
         <span
           style={{
-            color: "#666",
+            color: "#A1A7B3",
             fontSize: "13px",
           }}
         >
@@ -945,7 +946,7 @@ const vehicleOverview = [
         <div
           style={{
             fontSize: "12px",
-            color: "#777",
+            color: "#A1A7B3",
             textTransform: "uppercase",
             letterSpacing: "0.6px",
             marginBottom: "6px",
@@ -957,7 +958,8 @@ const vehicleOverview = [
         <strong
           style={{
             display: "block",
-            fontSize: "38px",
+            fontSize: "42px",
+            color: "#F5B942",
             lineHeight: 1,
             letterSpacing: "-1px",
           }}
@@ -978,7 +980,7 @@ const vehicleOverview = [
           <div
             style={{
               fontSize: "11px",
-              color: "#777",
+              color: "#A1A7B3",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
               marginBottom: "5px",
@@ -1000,7 +1002,7 @@ const vehicleOverview = [
           <div
             style={{
               fontSize: "11px",
-              color: "#777",
+              color: "#A1A7B3",
               textTransform: "uppercase",
               letterSpacing: "0.5px",
               marginBottom: "5px",
@@ -1023,7 +1025,7 @@ const vehicleOverview = [
             <div
               style={{
                 fontSize: "11px",
-                color: "#777",
+                color: "#A1A7B3",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
                 marginBottom: "5px",
@@ -1047,7 +1049,7 @@ const vehicleOverview = [
             <div
               style={{
                 fontSize: "11px",
-                color: "#777",
+                color: "#A1A7B3",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
                 marginBottom: "5px",
@@ -1071,7 +1073,7 @@ const vehicleOverview = [
             <div
               style={{
                 fontSize: "11px",
-                color: "#777",
+                color: "#A1A7B3",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
                 marginBottom: "5px",
@@ -1095,7 +1097,7 @@ const vehicleOverview = [
             <div
               style={{
                 fontSize: "11px",
-                color: "#777",
+                color: "#A1A7B3",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
                 marginBottom: "5px",
@@ -1123,8 +1125,8 @@ const vehicleOverview = [
     marginTop: "24px",
 marginBottom: "16px",
 padding: "20px",
-background: "#f8f9fa",
-border: "1px solid #e5e7eb",
+background: "#20242C",
+border: "1px solid #30343D",
 borderRadius: "10px",
   }}
 >
@@ -1132,7 +1134,7 @@ borderRadius: "10px",
     style={{
       fontSize: "14px",
       fontWeight: "700",
-      color: "#171717",
+      color: "#F3F4F6",
       marginBottom: "5px",
     }}
   >
@@ -1143,7 +1145,7 @@ borderRadius: "10px",
     style={{
       fontSize: "12px",
       lineHeight: 1.5,
-      color: "#666",
+      color: "#A1A7B3",
       marginBottom: "13px",
     }}
   >
@@ -1168,8 +1170,8 @@ borderRadius: "10px",
     marginTop: "28px",
     marginBottom: "38px",
     padding: "26px 28px",
-    background: "#f6f7f8",
-    border: "1px solid #e6e6e6",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "10px",
   }}
 >
@@ -1179,7 +1181,7 @@ borderRadius: "10px",
       fontWeight: "700",
       textTransform: "uppercase",
       letterSpacing: "0.8px",
-      color: "#777",
+      color: "#A1A7B3",
       marginBottom: "8px",
     }}
   >
@@ -1199,7 +1201,7 @@ borderRadius: "10px",
     style={{
       margin: 0,
       maxWidth: "1000px",
-      color: "#555",
+      color: "#B8BEC9",
       fontSize: "15px",
       lineHeight: 1.75,
     }}
@@ -1212,7 +1214,7 @@ borderRadius: "10px",
       style={{
         margin: "14px 0 0",
         maxWidth: "1000px",
-        color: "#444",
+        color: "#C4CAD4",
         fontSize: "15px",
         lineHeight: 1.75,
       }}
@@ -1226,7 +1228,7 @@ borderRadius: "10px",
   <section
     style={{
       marginTop: "48px",
-      borderTop: "1px solid #e5e5e5",
+      borderTop: "1px solid #30343D",
       paddingTop: "34px",
     }}
   >
@@ -1247,7 +1249,7 @@ borderRadius: "10px",
       <p
         style={{
           margin: 0,
-          color: "#666",
+          color: "#A1A7B3",
           fontSize: "14px",
           lineHeight: 1.6,
         }}
@@ -1289,10 +1291,10 @@ borderRadius: "10px",
          
 
           {latestLot.body_style && (
-            <div style={{ padding: "18px 20px" }}>
+            <div style={{ padding: "16px 18px", background: "#1B1E25", border: "1px solid #30343D", borderRadius: "8px" }}>
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1309,14 +1311,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1333,14 +1335,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1357,14 +1359,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1381,14 +1383,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1405,14 +1407,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1462,14 +1464,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1486,14 +1488,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1510,14 +1512,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1534,14 +1536,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1558,14 +1560,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1586,14 +1588,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1610,14 +1612,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1634,14 +1636,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1658,14 +1660,14 @@ borderRadius: "10px",
             <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1682,14 +1684,14 @@ borderRadius: "10px",
            <div
   style={{
     padding: "16px 18px",
-    background: "#fafafa",
-    border: "1px solid #e5e5e5",
+    background: "#1B1E25",
+    border: "1px solid #30343D",
     borderRadius: "8px",
   }}
 >
               <div
                 style={{
-                  color: "#777",
+                  color: "#A1A7B3",
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -1715,7 +1717,7 @@ borderRadius: "10px",
           style={{
             marginTop: "42px",
             padding: "24px 26px",
-            background: "#f6f7f8",
+            background: "#1B1E25",
             borderRadius: "10px",
           }}
         >
@@ -1731,7 +1733,7 @@ borderRadius: "10px",
 
           <p
             style={{
-              color: "#666",
+              color: "#A1A7B3",
               fontSize: "14px",
               lineHeight: 1.65,
               margin: 0,
@@ -1751,9 +1753,9 @@ borderRadius: "10px",
 </Suspense>
 {/* OTHER AUCTIONS FOR THIS VIN — only when separate lots exist */}
 {otherLots.length > 0 && (
-  <section style={{ marginTop: "40px", borderTop: "1px solid #e5e5e5", paddingTop: "30px" }}>
+  <section style={{ marginTop: "40px", borderTop: "1px solid #30343D", paddingTop: "30px" }}>
     <h2 style={{ fontSize: "26px", margin: "0 0 8px" }}>Other Auctions for This VIN</h2>
-    <p style={{ color: "#666", margin: "0 0 18px", lineHeight: 1.6 }}>
+    <p style={{ color: "#A1A7B3", margin: "0 0 18px", lineHeight: 1.6 }}>
       These are separate auction records for the same vehicle. Each has its own details and photos.
     </p>
     <div style={{ display: "grid", gap: "12px" }}>
@@ -1763,8 +1765,8 @@ borderRadius: "10px",
           href={`/lot/${other.auction_source.toLowerCase()}/${other.lot_number}`}
           style={{
             display: "flex", flexWrap: "wrap", justifyContent: "space-between",
-            gap: "12px", padding: "18px 20px", border: "1px solid #e5e5e5",
-            borderRadius: "10px", color: "#171717", textDecoration: "none",
+            gap: "12px", padding: "18px 20px", border: "1px solid #30343D",
+            borderRadius: "10px", color: "#F3F4F6", textDecoration: "none",
           }}
         >
           <strong>{other.auction_source} Lot #{other.lot_number}</strong>
@@ -1795,13 +1797,13 @@ borderRadius: "10px",
           margin: "0 0 7px",
         }}
       >
-        Similar {vehicle.make}{" "}
+        Similar {titleCaseValue(vehicle.make)}{" "}
         {vehicle.model ? displayModel(vehicle.model) : ""} Auction Sales
       </h2>
 
       <p
         style={{
-          color: "#666",
+          color: "#A1A7B3",
           fontSize: "14px",
           lineHeight: 1.6,
           margin: 0,
@@ -1823,7 +1825,7 @@ borderRadius: "10px",
 
         const similarVehicleName = [
           similarLot.year,
-          similarLot.make,
+          titleCaseValue(similarLot.make),
           similarLot.model
             ? displayModel(similarLot.model)
             : null,
@@ -1835,8 +1837,8 @@ borderRadius: "10px",
           <article
             key={similarLot.auction_id}
             style={{
-              background: "#ffffff",
-              border: "1px solid #e1e1e1",
+              background: "#1B1E25",
+              border: "1px solid #30343D",
               borderRadius: "10px",
               overflow: "hidden",
             }}
@@ -1853,7 +1855,7 @@ borderRadius: "10px",
               <div
                 style={{
                   height: "170px",
-                  background: "#eeeeee",
+                  background: "#252932",
                 }}
               >
                 {similarLot.image_urls?.[0] ? (
@@ -1879,7 +1881,7 @@ borderRadius: "10px",
                 <div
                   style={{
                     fontSize: "12px",
-                    color: "#777",
+                    color: "#A1A7B3",
                     fontWeight: "700",
                     textTransform: "uppercase",
                     marginBottom: "8px",
@@ -1905,7 +1907,7 @@ borderRadius: "10px",
                     style={{
                       fontSize: "14px",
                       fontWeight: "600",
-                      color: "#555",
+                      color: "#B8BEC9",
                       marginBottom: "16px",
                     }}
                   >
@@ -1927,14 +1929,14 @@ borderRadius: "10px",
                     <div
                       style={{
                         fontSize: "12px",
-                        color: "#777",
+                        color: "#A1A7B3",
                         marginBottom: "3px",
                       }}
                     >
                       Final Bid
                     </div>
 
-                    <strong>
+                    <strong style={{ color: "#F5B942" }}>
                       {formatBid(similarLot.final_bid)}
                     </strong>
                   </div>
@@ -1943,7 +1945,7 @@ borderRadius: "10px",
                     <div
                       style={{
                         fontSize: "12px",
-                        color: "#777",
+                        color: "#A1A7B3",
                         marginBottom: "3px",
                       }}
                     >
@@ -1962,7 +1964,7 @@ borderRadius: "10px",
       })}
         </div>
 
-    {makeSlug && vehicle.make && (
+    {makeSlug && titleCaseValue(vehicle.make) && (
   <div
     style={{
       marginTop: "22px",
@@ -1976,7 +1978,7 @@ borderRadius: "10px",
       }
       style={{
         display: "inline-block",
-        color: "#171717",
+        color: "#F3F4F6",
         fontSize: "16px",
         fontWeight: "800",
         textDecoration: "none",
@@ -1984,8 +1986,8 @@ borderRadius: "10px",
       }}
     >
      {vehicle.model && modelAuctionCount >= 5
-  ? `View all ${vehicle.make} ${displayModel(vehicle.model)} auctions`
-  : `View all ${vehicle.make} auctions`}
+  ? `View all ${titleCaseValue(vehicle.make)} ${displayModel(vehicle.model)} auctions`
+  : `View all ${titleCaseValue(vehicle.make)} auctions`}
 {" "}<span aria-hidden="true">&rarr;</span>
     </Link>
   </div>
@@ -2039,13 +2041,13 @@ borderRadius: "10px",
 
 .vin-archive-snapshot {
   border-left: none !important;
-  border-top: 1px solid #dddddd;
+  border-top: 1px solid #30343D;
   padding-left: 0 !important;
   padding-top: 28px;
 }
           
 
-       \
+
           .vin-auction-details {
   padding: 24px !important;
 }

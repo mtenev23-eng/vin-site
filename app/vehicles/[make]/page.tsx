@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { supabase } from "../../../utils/supabase/client";
+import { isPublishedMake } from "../../../utils/publishedMakes";
 import {
   displayModel,
   slugifyModel,
@@ -559,7 +560,7 @@ export async function generateMetadata({
   const normalizedMakeSlug = makeSlug.toLowerCase();
   const config = SUPPORTED_MAKES[normalizedMakeSlug];
 
-  if (!config) {
+ if (!config || !isPublishedMake(config.databaseMake)) {
     return {
       title: "Vehicle Make Not Found",
       robots: {
@@ -638,7 +639,7 @@ export default async function VehicleMakePage({
 
   const config = SUPPORTED_MAKES[normalizedMakeSlug];
 
-  if (!config) {
+ if (!config || !isPublishedMake(config.databaseMake)) {
     notFound();
   }
 
@@ -646,7 +647,8 @@ export default async function VehicleMakePage({
 
   const models = await getModelSummaries(config.databaseMake);
 
-const requestedModel = query.model?.trim() || null;
+const requestedModel = query.model?.trim() ||
+ null;
 
 const isBmw = normalizedMakeSlug === "bmw";
 
@@ -695,649 +697,94 @@ const paginationPages = getPaginationPages(
   Math.min(MAX_ARCHIVE_PAGES, page + (hasNextPage ? 1 : 0))
 ).filter((pageNumber) => pageNumber >= Math.max(1, page - 2));
 
+  const categories = (isBmw ? bmwModelGroups : models)
+    .filter((item) => item.vehicleCount >= 5);
+  const pageButton = "rounded-xl border border-[#30343d] bg-[#1b1e25] px-4 py-2 text-sm text-[#f3f4f6] hover:border-[#f5b942]";
+
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#f6f7f8",
-        color: "#171717",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <section
-        className="vehicle-make-hero"
-        style={{
-          background: "#ffffff",
-          borderBottom: "1px solid #e5e5e5",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "54px 24px 48px",
-          }}
-        >
-          <div
-  style={{
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    flexWrap: "wrap",
-    fontSize: "13px",
-    color: "#666666",
-    marginBottom: "12px",
-  }}
->
-  <Link
-    href="/vehicles"
-    style={{
-      color: "#666666",
-      textDecoration: "none",
-    }}
-  >
-    Vehicles
-  </Link>
-
-  <span>›</span>
-
-  <span
-    style={{
-      fontWeight: "bold",
-      color: "#171717",
-    }}
-  >
-    {config.displayName}
-  </span>
-</div>
-
-          <h1
-            className="vehicle-make-title"
-            style={{
-              fontSize: "44px",
-              lineHeight: 1.1,
-              margin: "0 0 16px",
-            }}
-          >
-            {config.displayName} Auction History
-          </h1>
-
-          <p
-            style={{
-              maxWidth: "760px",
-              margin: 0,
-              color: "#606060",
-              fontSize: "17px",
-              lineHeight: 1.7,
-            }}
-          >
-            Browse archived {config.displayName} vehicles from Copart and
-            IAAI. Research auction history by model, VIN, final bid, mileage,
-            reported damage and available historical vehicle photos.
-          </p>
+    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
+      <section className="border-b border-[#30343d] bg-[#1b1e25]">
+        <div className="mx-auto max-w-[1288px] px-5 py-10 sm:px-6 sm:py-12">
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-[#a0a8b5]">
+            <Link href="/" className="hover:text-[#f5b942]">Home</Link>
+            <span>›</span>
+            <Link href="/#browse-makes" className="hover:text-[#f5b942]">Browse Vehicles</Link>
+            <span>›</span><span className="text-[#f3f4f6]">{config.displayName}</span>
+          </div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#f5b942]">Manufacturer archive</p>
+          <h1 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">{config.displayName} Auction History</h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-[#a0a8b5]">Browse archived {config.displayName} vehicles from Copart and IAAI. Research auction history by model, VIN, final bid, mileage, reported damage and available historical vehicle photos.</p>
         </div>
       </section>
-
-      <div
-        className="vehicle-make-content"
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "38px 24px 80px",
-        }}
-      >
-        
-
-        <section style={{ marginBottom: "46px" }}>
-         <div
-  style={{
-    display: "flex",
-    alignItems: "baseline",
-    gap: "14px",
-    flexWrap: "wrap",
-    marginBottom: "10px",
-  }}
->
-  <h2
-    style={{
-      fontSize: "28px",
-      margin: 0,
-    }}
-  >
-    Browse {config.displayName} Models
-  </h2>
-
-  <span
-    style={{
-      fontSize: "14px",
-      color: "#666666",
-      fontWeight: 600,
-    }}
-  >
-    {failed
-  ? "Archive temporarily unavailable"
-  : "Browse archived vehicles"}
-  </span>
-</div>
-
-          <p
-            style={{
-              color: "#666666",
-              lineHeight: 1.6,
-              margin: "0 0 22px",
-            }}
-          >
-            Filter the archive by model or open a dedicated model research
-            page when available.
-          </p>
-
-          <div
-            className="vehicle-make-filter-list"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "9px",
-            }}
-          >
-            <Link
-              href={`/vehicles/${normalizedMakeSlug}`}
-              prefetch={false}
-              style={{
-                padding: "10px 14px",
-                borderRadius: "8px",
-                border: "1px solid #d8d8d8",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: "bold",
-                color: selectedModel ? "#171717" : "#ffffff",
-                background: selectedModel ? "#ffffff" : "#171717",
-              }}
-            >
-              All {config.displayName}
+      <div className="mx-auto max-w-[1288px] px-5 py-10 sm:px-6">
+        <section className="mb-10">
+          <h2 className="mb-2 text-2xl font-bold">Browse {config.displayName} Models</h2>
+          <p className="mb-5 text-sm text-[#a0a8b5]">Explore dedicated model research pages and historical auction records.</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <Link href={`/vehicles/${normalizedMakeSlug}`} prefetch={false} className={`flex items-center justify-between rounded-xl border p-4 font-semibold ${!selectedModel ? "border-[#f5b942] bg-[#f5b942] text-[#101216]" : "border-[#30343d] bg-[#1b1e25] hover:border-[#f5b942]"}`}>
+              All {config.displayName}<span>→</span>
             </Link>
-
-           {(isBmw ? bmwModelGroups : models)
-  .filter((item) => item.vehicleCount >= 5)
-  .map((item) => {
-  const active = selectedModel === item.model;
-
-  const modelUrl =
-  item.vehicleCount >= 5
-    ? `/vehicles/${normalizedMakeSlug}/${slugifyModel(
-        item.model
-      )}`
-    : makeArchiveUrl(
-        normalizedMakeSlug,
-        1,
-        item.model
-      );
-
-  return (
-    <Link
-      key={item.model}
-      href={modelUrl}
-      prefetch={false}
-      style={{
-        padding: "10px 14px",
-        borderRadius: "8px",
-        border: "1px solid #d8d8d8",
-        textDecoration: "none",
-        fontSize: "14px",
-        fontWeight: "600",
-        color: active ? "#ffffff" : "#171717",
-        background: active ? "#171717" : "#ffffff",
-        whiteSpace: "nowrap",
-      }}
-    >
-      {item.model} 
-    </Link>
-  );
-})}
+            {categories.map((item) => (
+              <Link key={item.model} href={`/vehicles/${normalizedMakeSlug}/${slugifyModel(item.model)}`} prefetch={false} className={`flex items-center justify-between gap-2 rounded-xl border p-4 font-semibold transition-colors ${selectedModel === item.model ? "border-[#f5b942] bg-[#f5b942] text-[#101216]" : "border-[#30343d] bg-[#1b1e25] hover:border-[#f5b942]"}`}>
+                <span>{item.model}</span><span className={selectedModel === item.model ? "text-[#101216]" : "text-[#f5b942]"}>→</span>
+              </Link>
+            ))}
           </div>
-
-          
         </section>
-
-        <section style={{ marginBottom: "48px" }}>
-          <div
-            style={{
-              marginBottom: "24px",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "28px",
-                margin: "0 0 9px",
-              }}
-            >
-              {selectedModel
-                ? `${config.displayName} ${displayModel(
-                    selectedModel
-                  )} Auction Records`
-                : `${config.displayName} Auction Records`}
-            </h2>
-
-            <p
-              style={{
-                margin: 0,
-                color: "#666666",
-                lineHeight: 1.6,
-              }}
-            >
-              {failed ? (
-  <>Archive data is temporarily unavailable. Please try again shortly.</>
-) : cards.length === 0 ? (
-  <>No archived vehicles found.</>
-) : (
-  <>
-    Showing {cards.length} archived vehicles on page {page}.
-  </>
-)}
-            </p>
-          </div>
-
-          {failed ? (
-  <div
-    style={{
-      background: "#ffffff",
-      border: "1px solid #e1e1e1",
-      borderRadius: "12px",
-      padding: "28px",
-    }}
-  >
-    Auction records are temporarily unavailable. Please try again shortly.
-  </div>
-) : cards.length === 0 ? (
-            <div
-              style={{
-                background: "#ffffff",
-                border: "1px solid #e1e1e1",
-                borderRadius: "12px",
-                padding: "28px",
-              }}
-            >
-              No matching auction records are currently available.
+        <section className="mb-12">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="mb-2 text-2xl font-bold">{config.displayName}{selectedModel ? ` ${displayModel(selectedModel)}` : ""} Auction Records</h2>
+              <p className="text-sm text-[#a0a8b5]">{failed ? "Archive data is temporarily unavailable." : `${cards.length} archived vehicles on this page`}</p>
             </div>
+            <span className="text-sm text-[#a0a8b5]">Page {page}</span>
+          </div>
+          {failed || cards.length === 0 ? (
+            <div className="rounded-xl border border-[#30343d] bg-[#1b1e25] p-7 text-[#a0a8b5]">{failed ? "Auction records are temporarily unavailable. Please try again shortly." : "No matching auction records are currently available."}</div>
           ) : (
-            <div
-              className="vehicle-make-archive-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(260px, 1fr))",
-                gap: "20px",
-              }}
-            >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {cards.map(({ vehicle, lot }) => {
-                const modelName = vehicle.model
-                  ? displayModel(vehicle.model)
-                  : null;
-
-                const vehicleName = [
-                  vehicle.year,
-                  config.displayName,
-                  modelName,
-                ]
-                  .filter(Boolean)
-                  .join(" ");
-
-                const lotUrl = lot
-                  ? `/lot/${lot.auction_source.toLowerCase()}/${lot.lot_number}`
-                  : null;
-
+                const vehicleName = [vehicle.year, config.displayName, vehicle.model ? displayModel(vehicle.model) : null].filter(Boolean).join(" ");
+                const lotUrl = lot ? `/lot/${lot.auction_source.toLowerCase()}/${lot.lot_number}` : null;
+                const photo = (
+                  <div className="relative aspect-[8/5] overflow-hidden bg-[#252830]">
+                    {lot?.image_urls?.[0] ? <img src={lot.image_urls[0]} alt={`${vehicleName} auction vehicle`} loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-sm text-[#a0a8b5]">No photo available</div>}
+                    {lot && <span className="absolute left-3 top-3 rounded-full bg-[#101216]/90 px-3 py-1 text-[11px] font-bold uppercase text-white">{lot.auction_source}</span>}
+                  </div>
+                );
                 return (
-                  <article
-                    key={vehicle.vin}
-                    className="vehicle-make-archive-card"
-                    style={{
-                      background: "#ffffff",
-                      border: "1px solid #e1e1e1",
-                      borderRadius: "12px",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {lotUrl ? (
-                      <Link
-                        href={lotUrl}
-                        prefetch={false}
-                        style={{
-                          display: "block",
-                          color: "inherit",
-                          textDecoration: "none",
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: "190px",
-                            background: "#e9e9e9",
-                          }}
-                        >
-                          {lot?.image_urls?.[0] ? (
-                            <img
-                              src={lot.image_urls[0]}
-                              alt={`${vehicleName} auction vehicle`}
-                              loading="lazy"
-                              style={{
-                                display: "block",
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
-                              }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                height: "100%",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "#777777",
-                              }}
-                            >
-                              No photo available
-                            </div>
-                          )}
-                        </div>
-                      </Link>
-                    ) : (
-                      <div
-                        style={{
-                          height: "190px",
-                          background: "#e9e9e9",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#777777",
-                        }}
-                      >
-                        No photo available
+                  <article key={vehicle.vin} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#30343d] bg-[#1b1e25]">
+                    {lotUrl ? <Link href={lotUrl} prefetch={false}>{photo}</Link> : photo}
+                    <div className="flex flex-1 flex-col p-4">
+                      <p className="mb-1 text-xs text-[#a0a8b5]">{lot ? formatDate(lot.auction_date) : "Auction unavailable"}</p>
+                      <h3 className="text-lg font-bold leading-tight">{vehicleName || vehicle.vin}</h3>
+                      {vehicle.trim && <p className="mt-1 text-xs text-[#a0a8b5]">{vehicle.trim}</p>}
+                      <div className="mt-4 space-y-2 border-t border-[#30343d] pt-3 text-xs">
+                        {lot && <>
+                          <div className="flex justify-between gap-3"><span className="text-[#a0a8b5]">Lot</span><strong className="text-right">#{lot.lot_number}</strong></div>
+                          <div className="flex justify-between gap-3"><span className="text-[#a0a8b5]">Mileage</span><strong className="text-right">{formatMileage(lot.mileage)}</strong></div>
+                          <div className="flex justify-between gap-3"><span className="text-[#a0a8b5]">Damage</span><strong className="break-words text-right">{lot.primary_damage || "Not available"}</strong></div>
+                        </>}
+                        <p className="break-all text-[#a0a8b5]">VIN: <span className="font-mono text-[#f3f4f6]">{vehicle.vin}</span></p>
                       </div>
-                    )}
-
-                    <div style={{ padding: "18px" }}>
-                      {lot && (
-                        <div
-                          style={{
-                            color: "#666666",
-                            fontSize: "12px",
-                            fontWeight: "bold",
-                            textTransform: "uppercase",
-                            marginBottom: "7px",
-                          }}
-                        >
-                          {lot.auction_source} •{" "}
-                          {formatDate(lot.auction_date)}
-                        </div>
-                      )}
-
-                      <h3
-                        style={{
-                          fontSize: "19px",
-                          lineHeight: 1.3,
-                          margin: "0 0 15px",
-                        }}
-                      >
-                        {vehicleName || vehicle.vin}
-                      </h3>
-
-                      {lot && (
-                        <div
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns: "1fr 1fr",
-                            gap: "14px",
-                            marginBottom: "15px",
-                          }}
-                        >
-                          <div>
-                            <div
-                              style={{
-                                color: "#777777",
-                                fontSize: "12px",
-                                marginBottom: "3px",
-                              }}
-                            >
-                              Final Bid
-                            </div>
-
-                            <strong>
-                              {formatPrice(lot.final_bid)}
-                            </strong>
-                          </div>
-
-                          <div>
-                            <div
-                              style={{
-                                color: "#777777",
-                                fontSize: "12px",
-                                marginBottom: "3px",
-                              }}
-                            >
-                              Mileage
-                            </div>
-
-                            <strong>
-                              {formatMileage(lot.mileage)}
-                            </strong>
-                          </div>
-                        </div>
-                      )}
-
-                      {lot?.primary_damage && (
-                        <div
-                          style={{
-                            borderTop: "1px solid #eeeeee",
-                            paddingTop: "13px",
-                            marginBottom: "12px",
-                            color: "#666666",
-                            fontSize: "13px",
-                          }}
-                        >
-                          Damage: {lot.primary_damage}
-                        </div>
-                      )}
-
-                      {lot && (
-                        <div
-                          style={{
-                            color: "#666666",
-                            fontSize: "13px",
-                            marginBottom: "9px",
-                          }}
-                        >
-                          Lot #{lot.lot_number}
-                        </div>
-                      )}
-
-                      {lotUrl ? (
-                        <Link
-                          href={lotUrl}
-                          prefetch={false}
-                          style={{
-                            color: "#171717",
-                            fontSize: "13px",
-                            fontWeight: "bold",
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          VIN: {vehicle.vin}
-                        </Link>
-                      ) : (
-                        <span
-                          style={{
-                            color: "#171717",
-                            fontSize: "13px",
-                            fontWeight: "bold",
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          VIN: {vehicle.vin}
-                        </span>
-                      )}
+                      {lot && <div className="mb-4 mt-4"><p className="text-xs text-[#a0a8b5]">Final bid</p><p className="text-xl font-bold text-[#f5b942]">{formatPrice(lot.final_bid)}</p></div>}
+                      {lotUrl && <Link href={lotUrl} prefetch={false} className="mt-auto rounded-xl border border-[#414650] px-3 py-3 text-center text-sm font-semibold hover:border-[#f5b942] hover:text-[#f5b942]">View Auction Details →</Link>}
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
-
-          {totalPages > 1 && (
-            <nav
-              aria-label={`${config.displayName} archive pagination`}
-              style={{
-                marginTop: "36px",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px",
-              }}
-            >
-              {page > 1 && (
-                <Link
-                  href={makeArchiveUrl(
-                    normalizedMakeSlug,
-                    page - 1,
-                    selectedModel
-                  )}
-                    prefetch={false}
-                  style={{
-                    padding: "9px 12px",
-                    border: "1px solid #d8d8d8",
-                    borderRadius: "7px",
-                    color: "#171717",
-                    background: "#ffffff",
-                    textDecoration: "none",
-                  }}
-                >
-                  ← Previous
-                </Link>
-              )}
-
-              {paginationPages.map((pageNumber, index) => {
-                const previousPage =
-                  paginationPages[index - 1];
-
-                const showEllipsis =
-                  previousPage &&
-                  pageNumber - previousPage > 1;
-
-                return (
-                  <span
-                    key={pageNumber}
-                    style={{
-                      display: "contents",
-                    }}
-                  >
-                    {showEllipsis && (
-                      <span
-                        style={{
-                          padding: "0 4px",
-                          color: "#777777",
-                        }}
-                      >
-                        …
-                      </span>
-                    )}
-
-                    <Link
-                      href={makeArchiveUrl(
-                        normalizedMakeSlug,
-                        pageNumber,
-                        selectedModel
-                      )}
-                        prefetch={false}
-                      style={{
-                        minWidth: "38px",
-                        padding: "9px 10px",
-                        textAlign: "center",
-                        border: "1px solid #d8d8d8",
-                        borderRadius: "7px",
-                        color:
-                          pageNumber === page
-                            ? "#ffffff"
-                            : "#171717",
-                        background:
-                          pageNumber === page
-                            ? "#171717"
-                            : "#ffffff",
-                        textDecoration: "none",
-                        fontWeight:
-                          pageNumber === page
-                            ? "bold"
-                            : "normal",
-                      }}
-                    >
-                      {pageNumber}
-                    </Link>
-                  </span>
-                );
-              })}
-
-           {hasNextPage && page < MAX_ARCHIVE_PAGES && (
-                <Link
-                  href={makeArchiveUrl(
-                    normalizedMakeSlug,
-                    page + 1,
-                    selectedModel
-                  )}
-                    prefetch={false}
-                  style={{
-                    padding: "9px 12px",
-                    border: "1px solid #d8d8d8",
-                    borderRadius: "7px",
-                    color: "#171717",
-                    background: "#ffffff",
-                    textDecoration: "none",
-                  }}
-                >
-                  Next →
-                </Link>
-              )}
-            </nav>
-          )}
+          {totalPages > 1 && <nav aria-label={`${config.displayName} archive pagination`} className="mt-9 flex flex-wrap items-center justify-center gap-2">
+            {page > 1 && <Link href={makeArchiveUrl(normalizedMakeSlug, page - 1, selectedModel)} prefetch={false} className={pageButton}>← Previous</Link>}
+            {paginationPages.map((pageNumber) => <Link key={pageNumber} href={makeArchiveUrl(normalizedMakeSlug, pageNumber, selectedModel)} prefetch={false} aria-current={pageNumber === page ? "page" : undefined} className={pageNumber === page ? "rounded-xl bg-[#f5b942] px-4 py-2 text-sm font-bold text-[#101216]" : pageButton}>{pageNumber}</Link>)}
+            {hasNextPage && page < MAX_ARCHIVE_PAGES && <Link href={makeArchiveUrl(normalizedMakeSlug, page + 1, selectedModel)} prefetch={false} className={pageButton}>Next →</Link>}
+          </nav>}
         </section>
-
-        <section
-          style={{
-            background: "#ffffff",
-            border: "1px solid #e1e1e1",
-            borderRadius: "12px",
-            padding: "28px",
-          }}
-        >
-          <h2
-            style={{
-              fontSize: "24px",
-              margin: "0 0 12px",
-            }}
-          >
-            Research {config.displayName} Salvage Auction History
-          </h2>
-
-          <p
-            style={{
-              color: "#5f5f5f",
-              lineHeight: 1.7,
-              margin: "0 0 14px",
-            }}
-          >
-            Salvage VIN History archives historical vehicle auction records
-            from Copart and IAAI. Available {config.displayName} records may
-            include auction dates, final bids, mileage, reported damage,
-            auction locations, VIN information and archived photos.
-          </p>
-
-          <p
-            style={{
-              color: "#5f5f5f",
-              lineHeight: 1.7,
-              margin: 0,
-            }}
-          >
-            Filter the archive by model or open an individual auction lot
-            page to review the available historical record for a vehicle.
-          </p>
+        <section className="rounded-xl border border-[#30343d] bg-[#1b1e25] p-6 sm:p-8">
+          <h2 className="mb-3 text-xl font-bold">Research {config.displayName} Salvage Auction History</h2>
+          <p className="mb-3 text-sm leading-relaxed text-[#a0a8b5]">AutoAuction archives historical vehicle auction records from Copart and IAAI. Available {config.displayName} records may include auction dates, final bids, mileage, reported damage, auction locations, VIN information and archived photos.</p>
+          <p className="text-sm leading-relaxed text-[#a0a8b5]">Browse by model or open an individual auction lot page to review the available historical record for a vehicle.</p>
         </section>
       </div>
     </main>

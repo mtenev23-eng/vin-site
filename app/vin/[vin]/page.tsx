@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { supabase } from "../../../utils/supabase/client";
-
+import { isPublishedMake } from "../../../utils/publishedMakes";
 export const dynamic = "force-dynamic";
 
 type VinPageProps = {
@@ -17,7 +17,7 @@ const getPrimaryLotUrl = cache(async (rawVin: string): Promise<string | null> =>
   // orphaned auction rows or expose records for a deleted vehicle.
   const { data: vehicle, error: vehicleError } = await supabase
     .from("vehicles")
-    .select("vin")
+   .select("vin, make")
     .eq("vin", vin)
     .maybeSingle();
 
@@ -25,7 +25,7 @@ const getPrimaryLotUrl = cache(async (rawVin: string): Promise<string | null> =>
     console.error("VIN redirect vehicle lookup failed:", vehicleError);
     throw new Error("Unable to resolve VIN history");
   }
-  if (!vehicle) return null;
+  if (!vehicle || !isPublishedMake(vehicle.make)) return null;
 
   const { data: lot, error: lotError } = await supabase
     .from("auction_lots")
