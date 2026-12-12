@@ -61,3 +61,13 @@ next-env.d.ts
 
 # Local source backups
 *.backup
+
+# Apibara temporary feed data
+/apibara-*.jsonl.gz
+/apibara-sample-*.json
+/apibara-timestamp-differences.json
+
+# Local development and recovery scripts
+/scripts/importApibaraFeed.backup.cjs
+/scripts/downloadApibaraRecovery.cjs
+/scripts/testUpcomingAuctions.js
