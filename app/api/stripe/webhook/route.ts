@@ -54,7 +54,8 @@ if (
   session.mode !== "payment" ||
   session.amount_total !== 3900 ||
   session.currency?.toLowerCase() !== "usd" ||
-  session.metadata?.service !== "listing_removal"
+  session.metadata?.service !== "listing_removal" ||
+session.metadata?.platform !== "autoauction"
 ) {
   return NextResponse.json({
     received: true,
@@ -73,8 +74,8 @@ if (
         );
       }
 
-      const { error } = await supabase
-        .from("removal_requests")
+     const { data: inserted, error } = await supabase
+  .from("removal_requests")
         .upsert(
           {
             vin,
@@ -97,12 +98,19 @@ if (
            onConflict: "stripe_session_id",
 ignoreDuplicates: true,
           }
-        );
+        )
+        .select("id")
+        .maybeSingle();
 
       if (error) {
   throw error;
 }
-
+if (!inserted) {
+  return NextResponse.json({
+    received: true,
+    duplicate: true,
+  });
+}
 console.log(
   `Removal request saved: ${vin} / ${auctionSource} / ${lotNumber}`
 );

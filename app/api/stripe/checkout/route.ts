@@ -41,6 +41,7 @@ if (!origin) {
     const session =
       await stripe.checkout.sessions.create({
         mode: "payment",
+payment_method_types: ["card"],
 
         line_items: [
           {
@@ -60,11 +61,12 @@ if (!origin) {
         ],
 
         metadata: {
-          vin,
-          auctionSource,
-          lotNumber,
-          service: "listing_removal",
-        },
+  vin,
+  auctionSource,
+  lotNumber,
+  service: "listing_removal",
+  platform: "autoauction",
+},
 
         success_url:
           `${origin}/removal-success?session_id={CHECKOUT_SESSION_ID}`,
