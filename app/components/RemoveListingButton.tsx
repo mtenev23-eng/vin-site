@@ -212,7 +212,7 @@ Lot: ${lotNumber}`;
                 type="button"
                 onClick={() => {
                   window.open(
-                    "https://t.me/AutoAuctionHelp",
+                    "https://t.me/AutoAuctionBase",
                     "_blank",
                     "noopener,noreferrer"
                   );
@@ -244,7 +244,7 @@ Lot: ${lotNumber}`;
                     fontSize: "13px",
                   }}
                 >
-                  Contact @AutoAuctionHelp about this removal request.
+                  Contact @AutoAuctionBase about this removal request.
                 </span>
               </button>
 

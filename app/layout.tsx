@@ -90,7 +90,7 @@ export default function RootLayout({
               </Link>
 
               <a
-                href="https://t.me/AutoAuctionHelp"
+                href="https://t.me/AutoAuctionBase"
                 target="_blank"
                 rel="noopener noreferrer"
               >

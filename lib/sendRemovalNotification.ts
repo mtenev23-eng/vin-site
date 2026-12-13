@@ -27,8 +27,8 @@ export async function sendRemovalNotification({
   }
 
   const listingUrl =
-    `https://salvagevinhistory.com/lot/` +
-    `${auctionSource.toLowerCase()}/${lotNumber}`;
+  `${process.env.AUTOAUCTION_SITE_URL || "https://autoauctionbase.com"}/lot/` +
+  `${auctionSource.toLowerCase()}/${lotNumber}`;
 
   const response = await fetch(
     "https://api.resend.com/emails",
@@ -40,12 +40,12 @@ export async function sendRemovalNotification({
       },
       body: JSON.stringify({
         from:
-          "Salvage VIN History <notifications@salvagevinhistory.com>",
+          "AutoAuctionBase <notifications@salvagevinhistory.com>",
 
         to: [notificationEmail],
 
         subject:
-          `Paid Removal Request — ${vin}`,
+          `AutoAuctionBase — Paid Removal Request — ${vin}`,
 
         html: `
           <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #171717;">
@@ -129,7 +129,7 @@ export async function sendRemovalNotification({
             />
 
             <p style="font-size: 12px; color: #777777;">
-              Salvage VIN History payment notification
+              AutoAuctionBase payment notification
             </p>
           </div>
         `,

@@ -66,7 +66,7 @@ export default function SiteFooter() {
                 Frequently Asked Questions
               </Link>
 <a
-  href="https://t.me/AutoAuctionHelp"
+  href="https://t.me/AutoAuctionBase"
   target="_blank"
   rel="noopener noreferrer"
   className={linkStyle}
