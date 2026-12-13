@@ -3,6 +3,8 @@ import ApproveRemovalButton from "./ApproveRemovalButton";
 import AdminLogoutButton from "./AdminLogoutButton";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
+import InventoryOverview from "./InventoryOverview";
 import {
   ADMIN_COOKIE_NAME,
   verifyAdminSession,
@@ -51,11 +53,11 @@ export default async function AdminRequestsPage() {
           }}
         >
           <h1 style={{ fontSize: "32px", fontWeight: 700 }}>
-            Removal Requests Dashboard
+            AutoAuctionBase Admin Dashboard
           </h1>
           <AdminLogoutButton />
         </div>
-
+<InventoryOverview />
         <section>
           <h2 style={{ marginBottom: "16px" }}>
             Paid VIN Removal Requests
