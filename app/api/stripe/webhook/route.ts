@@ -49,7 +49,12 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const session =
         event.data.object as Stripe.Checkout.Session;
-
+if (session.metadata?.platform === "autoauction") {
+  return NextResponse.json({
+    received: true,
+    ignored: true,
+  });
+}
       const vin = session.metadata?.vin;
       const auctionSource =
         session.metadata?.auctionSource;
@@ -83,7 +88,8 @@ export async function POST(request: Request) {
             removal_status: "pending_review",
           },
           {
-            onConflict: "stripe_session_id",
+           onConflict: "stripe_session_id",
+ignoreDuplicates: true,
           }
         );
 
