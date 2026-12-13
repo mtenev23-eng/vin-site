@@ -73,9 +73,7 @@ export default function SiteFooter() {
 >
   Contact Us
 </a>
-              <Link href="/request" className={linkStyle}>
-                Correction or Removal Request
-              </Link>
+             
 
               <Link href="/removal-policy" className={linkStyle}>
                 Removal Policy

@@ -230,13 +230,19 @@ requested VIN.
           </h2>
 
           <p className="mb-5 text-sm leading-7 text-[#9ca3af]">
-            Questions regarding a removal request can be directed
-            to us through the contact method provided during
-            the removal process.
+            For removal questions, data corrections or privacy-related
+requests, contact us through Telegram.
           </p>
 
           <div className="flex flex-wrap gap-3">
-
+<a
+  href="https://t.me/AutoAuctionBase"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-semibold text-[#f3f4f6] transition-colors hover:border-[#f5b942]"
+>
+  Contact Us on Telegram
+</a>
             <Link
               href="/search"
               className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60]"

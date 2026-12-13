@@ -37,14 +37,15 @@ export const metadata: Metadata = {
 
 type Props = {
   searchParams: Promise<{
-    session_id?: string;
+   session_id?: string;
+payment?: string;
   }>;
 };
 
 export default async function RemovalSuccessPage({
   searchParams,
 }: Props) {
-  const { session_id } = await searchParams;
+ const { session_id, payment } = await searchParams;
 
   let paymentVerified = false;
 
@@ -63,8 +64,9 @@ if (session_id && stripeKey) {
         session.payment_status === "paid" &&
         session.amount_total === 3900 &&
         session.currency === "usd" &&
-        session.metadata?.service ===
-          "listing_removal";
+      session.metadata?.service === "listing_removal" &&
+session.metadata?.platform === "autoauction" &&
+session.mode === "payment";
     } catch (error) {
       console.error(
         "Could not verify Stripe session:",
@@ -89,27 +91,30 @@ if (session_id && stripeKey) {
             marginBottom: "16px",
           }}
         >
-          Payment not verified
+         {payment === "crypto"
+  ? "Payment confirmation pending"
+  : "Payment not verified"}
         </h1>
 
         <p
           style={{
             fontSize: "17px",
             lineHeight: "1.6",
-            color: "#555",
+            color: "#b0b7c3",
             marginBottom: "36px",
           }}
         >
-          We could not verify a completed payment
-          for this removal request.
+       {payment === "crypto"
+  ? "Cryptocurrency payments require network confirmation. Once your payment has been confirmed, your removal request will be reviewed."
+  : "We could not verify a completed payment for this removal request."}
         </p>
 
         <Link
           href="/"
           style={{
             display: "inline-block",
-            background: "#111",
-            color: "#fff",
+            background: "#f5b942",
+            color: "#101216",
             padding: "14px 24px",
             borderRadius: "6px",
             textDecoration: "none",
@@ -153,7 +158,7 @@ if (session_id && stripeKey) {
         style={{
           fontSize: "18px",
           lineHeight: "1.6",
-          color: "#555",
+          color: "#b0b7c3",
           marginBottom: "12px",
         }}
       >
@@ -165,7 +170,7 @@ if (session_id && stripeKey) {
         style={{
           fontSize: "16px",
           lineHeight: "1.6",
-          color: "#666",
+          color: "#9ca3af",
           marginBottom: "36px",
         }}
       >
@@ -179,8 +184,8 @@ if (session_id && stripeKey) {
         href="/"
         style={{
           display: "inline-block",
-          background: "#111",
-          color: "#fff",
+          background: "#f5b942",
+          color: "#101216",
           padding: "14px 24px",
           borderRadius: "6px",
           textDecoration: "none",
