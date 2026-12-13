@@ -452,7 +452,7 @@ if (
               .filter(Boolean)
               .join(" ");
 const lotUrl =
-  `/upcoming-auctions/${lot.auction_source.toLowerCase()}/${lot.lot_number}`;
+  `/lot/${lot.auction_source.toLowerCase()}/${lot.lot_number}`;
             return (
               <article
                 key={lot.id}

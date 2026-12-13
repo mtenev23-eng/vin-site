@@ -119,11 +119,17 @@ export async function POST(
         .eq("vin", vin);
 
       if (lotsError) throw lotsError;
+const { data: apibaraLots, error: apibaraLotsError } =
+  await supabase
+    .from("upcoming_auctions")
+    .select("auction_source, lot_number")
+    .eq("vin", vin);
 
+if (apibaraLotsError) throw apibaraLotsError;
       lotPaths = Array.from(
         new Set([
           ...savedPaths(removal.affected_lot_paths),
-          ...(lots ?? []).map(
+          ...[...(lots ?? []), ...(apibaraLots ?? [])].map(
             (lot) =>
               `/lot/${String(lot.auction_source).toLowerCase()}/${lot.lot_number}`
           ),
@@ -188,7 +194,12 @@ export async function POST(
 
     if (deleteError) throw deleteError;
 
-    const [vehicleResult, lotsResult, suppressionResult] =
+    const [
+  vehicleResult,
+  lotsResult,
+  suppressionResult,
+  apibaraResult,
+] =
       await Promise.all([
         supabase
           .from("vehicles")
@@ -202,18 +213,24 @@ export async function POST(
           .from("suppressed_vins")
           .select("vin", { count: "exact", head: true })
           .eq("vin", vin),
+          supabase
+  .from("upcoming_auctions")
+  .select("id", { count: "exact", head: true })
+  .eq("vin", vin),
       ]);
 
-    if (
-      vehicleResult.error ||
-      lotsResult.error ||
-      suppressionResult.error ||
-      vehicleResult.count !== 0 ||
-      lotsResult.count !== 0 ||
-      suppressionResult.count !== 1
-    ) {
-      throw new Error("VIN removal verification failed");
-    }
+   if (
+  vehicleResult.error ||
+  lotsResult.error ||
+  suppressionResult.error ||
+  apibaraResult.error ||
+  vehicleResult.count !== 0 ||
+  lotsResult.count !== 0 ||
+  apibaraResult.count !== 0 ||
+  suppressionResult.count !== 1
+) {
+  throw new Error("VIN removal verification failed");
+}
 
     revalidatePath(`/vin/${vin}`);
 
@@ -223,6 +240,9 @@ export async function POST(
 
     revalidatePath("/");
     revalidatePath("/recent-auctions");
+    revalidatePath("/upcoming-auctions");
+revalidatePath("/auction-results");
+revalidatePath("/search");
     revalidatePath("/sitemap.xml");
 
     // Immediately expire cached similar-auction recommendations.

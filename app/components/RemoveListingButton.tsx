@@ -130,7 +130,7 @@ Lot: ${lotNumber}`;
               }}
             >
               Request removal of this vehicle&apos;s auction record
-              and archived photos from Salvage VIN History. Please
+              and archived photos from AutoAuction and Salvage VIN History. Please
               submit a request only if you are the vehicle owner or
               are authorized to act on the owner&apos;s behalf.
             </p>
@@ -211,7 +211,7 @@ Lot: ${lotNumber}`;
                 type="button"
                 onClick={() => {
                   window.open(
-                    "https://t.me/salvagevinhistory",
+                    "https://t.me/AutoAuctionHelp",
                     "_blank",
                     "noopener,noreferrer"
                   );
@@ -243,7 +243,7 @@ Lot: ${lotNumber}`;
                     fontSize: "13px",
                   }}
                 >
-                  Contact @salvagevinhistory about this removal request.
+                  Contact @AutoAuctionHelp about this removal request.
                 </span>
               </button>
 

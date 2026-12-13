@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 export default function SiteFooter() {
@@ -22,9 +23,9 @@ export default function SiteFooter() {
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
-              Explore historical vehicle auction records, archived
-              photos, final bids and reported damage from Copart
-              and IAAI.
+              Explore upcoming Copart and IAAI vehicle auctions,
+              historical auction results, confirmed sale prices,
+              auction photos and reported vehicle damage.
             </p>
           </div>
 
@@ -36,17 +37,19 @@ export default function SiteFooter() {
             </h3>
 
             <div className="flex flex-col gap-3">
-              <Link href="/recent-auctions" className={linkStyle}>
-                Auction Results
+
+              <Link href="/upcoming-auctions" className={linkStyle}>
+                Upcoming Auctions
               </Link>
 
-              <Link href="/vin" className={linkStyle}>
-                Vehicle History
+              <Link href="/auction-results" className={linkStyle}>
+                Auction Archive
               </Link>
 
-              <Link href="/#browse-makes" className={linkStyle}>
-                Browse Vehicles
+              <Link href="/search" className={linkStyle}>
+                Search Vehicles
               </Link>
+
             </div>
           </div>
 
@@ -58,10 +61,18 @@ export default function SiteFooter() {
             </h3>
 
             <div className="flex flex-col gap-3">
+
               <Link href="/faq" className={linkStyle}>
                 Frequently Asked Questions
               </Link>
-
+<a
+  href="https://t.me/AutoAuctionHelp"
+  target="_blank"
+  rel="noopener noreferrer"
+  className={linkStyle}
+>
+  Contact Us
+</a>
               <Link href="/request" className={linkStyle}>
                 Correction or Removal Request
               </Link>
@@ -69,6 +80,7 @@ export default function SiteFooter() {
               <Link href="/removal-policy" className={linkStyle}>
                 Removal Policy
               </Link>
+
             </div>
           </div>
 
@@ -79,7 +91,7 @@ export default function SiteFooter() {
         <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs leading-relaxed text-[var(--text-secondary)] lg:flex-row lg:items-center lg:justify-between">
 
           <span>
-            © {new Date().getFullYear()} AutoAuction.
+            &copy; {new Date().getFullYear()} AutoAuction.
             All rights reserved.
           </span>
 

@@ -503,7 +503,7 @@ const { data: cycles, count, error } = await query
             ].filter(Boolean).join(" ");
 
             const lotUrl =
-              `/upcoming-auctions/${lot.auction_source.toLowerCase()}/${lot.lot_number}`;
+              `/lot/${lot.auction_source.toLowerCase()}/${lot.lot_number}`;
 
             const isSold =
               cycle.auction_outcome === "Sold";
