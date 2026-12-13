@@ -193,7 +193,15 @@ const sources: { title: string; url: string }[] =
           </div>
         </header>
 
-       
+       {/* FEATURED IMAGE */}
+
+{article.featured_image_url && (
+  <img
+    src={article.featured_image_url}
+    alt={article.featured_image_alt || article.title}
+    className="mb-10 aspect-video w-full rounded-xl object-cover"
+  />
+)}
 
         {/* ARTICLE CONTENT */}
 
