@@ -6,12 +6,19 @@ export type VinSpecification = {
 };
 
 const fields: { key: string; label: string; suffix?: string }[] = [
-    { key: "BodyClass", label: "Body Style" },
+  { key: "BodyClass", label: "Body Style" },
+  { key: "Doors", label: "Number of Doors" },
+  { key: "Series", label: "Vehicle Series" },
+  { key: "Trim", label: "Factory Trim" },
+  { key: "DriveType", label: "Drivetrain" },
+  { key: "TransmissionStyle", label: "Transmission" },
   { key: "TransmissionSpeeds", label: "Transmission Speeds" },
-    { key: "DisplacementL", label: "Engine Displacement", suffix: " L" },
+  { key: "FuelTypePrimary", label: "Fuel Type" },
+  { key: "DisplacementL", label: "Engine Displacement", suffix: " L" },
   { key: "EngineCylinders", label: "Engine Cylinders" },
   { key: "EngineHP", label: "Horsepower", suffix: " hp" },
   { key: "EngineConfiguration", label: "Engine Configuration" },
+  { key: "EngineManufacturer", label: "Engine Manufacturer" },
   { key: "EngineModel", label: "Engine Model" },
   { key: "Turbo", label: "Turbocharged" },
   { key: "ElectrificationLevel", label: "Electrification" },
@@ -19,7 +26,6 @@ const fields: { key: string; label: string; suffix?: string }[] = [
   { key: "BatteryKWh", label: "Battery Capacity", suffix: " kWh" },
   { key: "GVWR", label: "Gross Vehicle Weight Rating" },
 ];
-
 function valid(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -88,7 +94,7 @@ const decodeVinCached = unstable_cache(
 }
     
   },
- ["nhtsa-vin-specifications-v2"],
+["autoauction-nhtsa-vin-specifications-v3"],
   { revalidate: 2592000 }
 );
 

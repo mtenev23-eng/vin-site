@@ -9,6 +9,8 @@ import AuctionPhotoGallery from "../../../components/AuctionPhotoGallery";
 import AuctionCountdown from "../../../components/AuctionCountdown";
 import RemoveListingButton from "../../../components/RemoveListingButton";
 import SimilarAuctions from "../../../components/SimilarAuctions";
+import VinSpecifications from "../../../components/VinSpecifications";
+import { Suspense } from "react";
 export const dynamic = "force-dynamic";
 
 type RouteParams = {
@@ -810,6 +812,11 @@ const auctionHistory = await getAuctionHistory(lot.vin);
   )}
 
 </section>
+
+<Suspense fallback={null}>
+  <VinSpecifications vin={lot.vin} />
+</Suspense>
+
 <SimilarAuctions
   vin={lot.vin}
   make={lot.make}
@@ -818,6 +825,8 @@ const auctionHistory = await getAuctionHistory(lot.vin);
   trim={lot.trim}
   year={lot.year}
 />
+
+
         {/* LISTING DISCLAIMER */}
 
         <section className="mb-10 mt-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
