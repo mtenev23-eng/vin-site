@@ -175,7 +175,7 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-const { error } = await supabase
+const { data: inserted, error } = await supabase
   .from("removal_requests")
       .upsert(
         {
@@ -215,12 +215,19 @@ const { error } = await supabase
           onConflict: "nowpayments_payment_id",
 ignoreDuplicates: true,
         }
-      );
+      )
+      .select("id")
+      .maybeSingle();
 
     if (error) {
   throw error;
 }
-
+if (!inserted) {
+  return NextResponse.json({
+    received: true,
+    duplicate: true,
+  });
+}
 console.log(
   `Crypto removal request saved: ${vin} / ${auctionSource} / ${lotNumber}`
 );
