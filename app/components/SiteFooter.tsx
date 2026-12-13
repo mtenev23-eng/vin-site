@@ -49,7 +49,9 @@ export default function SiteFooter() {
               <Link href="/search" className={linkStyle}>
                 Search Vehicles
               </Link>
-
+<Link href="/guides" className={linkStyle}>
+  Research &amp; Guides
+</Link>
             </div>
           </div>
 

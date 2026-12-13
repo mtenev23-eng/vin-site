@@ -82,13 +82,17 @@ export default function RootLayout({
                 Upcoming Auctions
               </Link>
 
-              <Link href="/auction-results">
-                Auction Archive
-              </Link>
+             <Link href="/auction-results">
+  Auction Archive
+</Link>
 
-              <Link href="/faq">
-                FAQ
-              </Link>
+<Link href="/guides">
+  Research &amp; Guides
+</Link>
+
+<Link href="/faq">
+  FAQ
+</Link>
 
               <a
                 href="https://t.me/AutoAuctionBase"

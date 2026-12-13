@@ -28,7 +28,7 @@ export default async function VinSpecifications({
           margin: "0 0 8px",
         }}
       >
-        Additional Vehicle Specifications
+        Factory Vehicle Specifications
       </h2>
 
       <p
@@ -42,7 +42,7 @@ export default async function VinSpecifications({
         Additional technical specifications decoded from the VIN.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px]">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[14px]">
         {vinSpecifications.map((spec) => (
           <div
             key={spec.label}
