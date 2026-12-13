@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+  process.env.AUTOAUCTION_SITE_URL || "http://localhost:3000"
+),
   title: {
     default: "AutoAuction - Upcoming Auctions & Auction Archive",
     template: "%s | AutoAuction",
@@ -31,6 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
+  
   children,
 }: Readonly<{
   children: React.ReactNode;

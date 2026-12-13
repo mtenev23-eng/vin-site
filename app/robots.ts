@@ -1,12 +1,25 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
+  const siteUrl = process.env.AUTOAUCTION_SITE_URL;
+  const indexingEnabled =
+    process.env.AUTOAUCTION_INDEXING_ENABLED === "true";
+
+  if (!indexingEnabled || !siteUrl) {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+    };
+  }
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/"],
+      disallow: ["/api/", "/admin/"],
     },
-    sitemap: "https://salvagevinhistory.com/sitemap.xml",
+    sitemap: `${siteUrl.replace(/\/+$/, "")}/sitemap.xml`,
   };
 }

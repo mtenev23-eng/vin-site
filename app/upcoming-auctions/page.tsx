@@ -14,17 +14,30 @@ import UpcomingAuctionFilters, {
 import { DAMAGE_GROUPS } from "../components/auctionFilterConstants";
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Upcoming Copart & IAAI BMW Auctions",
-  description:
-    "Browse upcoming BMW auctions from Copart and IAAI, including vehicle photos, current bids, Buy Now prices and reported damage.",
-  alternates: {
-    canonical: "/upcoming-auctions",
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<AuctionFilters>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+
+  const hasParameters = Object.keys(params).length > 0;
+
+  return {
+    title: "Upcoming Copart & IAAI BMW Auctions",
+    description:
+      "Browse upcoming BMW auctions from Copart and IAAI, including vehicle photos, current bids, Buy Now prices and reported damage.",
+    alternates: {
+      canonical: "/upcoming-auctions",
+    },
+    robots: {
+      index:
+        process.env.AUTOAUCTION_INDEXING_ENABLED === "true" &&
+        !hasParameters,
+      follow: true,
+    },
+  };
+
 };
 
 const PAGE_SIZE = 24;

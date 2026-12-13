@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
-
+import { validateRemovalListing } from "@/lib/validateRemovalListing";
 const NOWPAYMENTS_API_URL =
   "https://api.nowpayments.io/v1/invoice";
 
-const SITE_URL = "https://salvagevinhistory.com";
 
 export async function POST(request: Request) {
   try {
+    const SITE_URL = process.env.AUTOAUCTION_SITE_URL;
+
+if (!SITE_URL) {
+  return NextResponse.json(
+    { error: "Website URL is not configured." },
+    { status: 503 }
+  );
+}
     const apiKey = process.env.NOWPAYMENTS_API_KEY;
 
     if (!apiKey) {
@@ -20,27 +27,16 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const vin =
-      typeof body.vin === "string"
-        ? body.vin.trim().toUpperCase()
-        : "";
+const listing = await validateRemovalListing(body);
 
-    const auctionSource =
-      typeof body.auctionSource === "string"
-        ? body.auctionSource.trim().toUpperCase()
-        : "";
+if (!listing) {
+  return NextResponse.json(
+    { error: "Listing not found or no longer available for removal." },
+    { status: 404 }
+  );
+}
 
-    const lotNumber =
-      typeof body.lotNumber === "string"
-        ? body.lotNumber.trim()
-        : "";
-
-    if (!vin || !auctionSource || !lotNumber) {
-      return NextResponse.json(
-        { error: "Missing listing information." },
-        { status: 400 }
-      );
-    }
+const { vin, auctionSource, lotNumber } = listing;
 
     const orderId = `removal-${auctionSource}-${lotNumber}-${Date.now()}`;
 

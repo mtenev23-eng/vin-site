@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 
   robots: {
-    index: true,
+    index: process.env.AUTOAUCTION_INDEXING_ENABLED === "true",
     follow: true,
   },
 
@@ -69,7 +69,7 @@ export default function RemovalPolicyPage() {
           </p>
 
           <p className="text-xs text-[#9ca3af]">
-            Last updated: September 25, 2026
+            Last updated: December 13, 2026
           </p>
 
         </div>
@@ -165,8 +165,9 @@ export default function RemovalPolicyPage() {
           </h2>
 
           <p className={paragraphClass}>
-            An approved removal applies to the applicable auction
-            record and archived images displayed on AutoAuction.
+            An approved removal applies to auction records and
+associated images displayed on AutoAuction for the
+requested VIN.
           </p>
 
           <p className={paragraphClass}>
@@ -237,7 +238,7 @@ export default function RemovalPolicyPage() {
           <div className="flex flex-wrap gap-3">
 
             <Link
-              href="/vin"
+              href="/search"
               className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60]"
             >
               Find Your Vehicle →

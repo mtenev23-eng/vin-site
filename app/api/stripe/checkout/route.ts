@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-
+import { validateRemovalListing } from "@/lib/validateRemovalListing";
 
 
 export async function POST(request: Request) {
@@ -18,22 +18,25 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const {
-      vin,
-      auctionSource,
-      lotNumber,
-    } = body;
+const listing = await validateRemovalListing(body);
 
-    if (!vin || !auctionSource || !lotNumber) {
-      return NextResponse.json(
-        { error: "Missing listing information." },
-        { status: 400 }
-      );
-    }
+if (!listing) {
+  return NextResponse.json(
+    { error: "Listing not found or no longer available for removal." },
+    { status: 404 }
+  );
+}
 
-    const origin =
-      request.headers.get("origin") ||
-      "http://localhost:3000";
+const { vin, auctionSource, lotNumber } = listing;
+
+    const origin = process.env.AUTOAUCTION_SITE_URL;
+
+if (!origin) {
+  return NextResponse.json(
+    { error: "Website URL is not configured." },
+    { status: 503 }
+  );
+}
 
     const session =
       await stripe.checkout.sessions.create({

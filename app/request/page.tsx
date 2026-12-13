@@ -184,7 +184,7 @@ function RequestForm() {
                   type="text"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  placeholder="Email, phone, or Viber"
+                  placeholder="Email, phone, or Telegram"
                   className={inputClass}
                 />
               </div>

@@ -49,7 +49,18 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const session =
         event.data.object as Stripe.Checkout.Session;
-
+if (
+  session.payment_status !== "paid" ||
+  session.mode !== "payment" ||
+  session.amount_total !== 3900 ||
+  session.currency?.toLowerCase() !== "usd" ||
+  session.metadata?.service !== "listing_removal"
+) {
+  return NextResponse.json({
+    received: true,
+    ignored: true,
+  });
+}
       const vin = session.metadata?.vin;
       const auctionSource =
         session.metadata?.auctionSource;
@@ -83,7 +94,8 @@ export async function POST(request: Request) {
             removal_status: "pending_review",
           },
           {
-            onConflict: "stripe_session_id",
+           onConflict: "stripe_session_id",
+ignoreDuplicates: true,
           }
         );
 

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Removal Request",
   description:
-    "Removal request payment confirmation for Salvage VIN History.",
+    "Removal request payment confirmation for AutoAuction.",
 
   robots: {
     index: false,
@@ -19,17 +19,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Removal Request",
     description:
-      "Removal request payment confirmation for Salvage VIN History.",
+      "Removal request payment confirmation for AutoAuction.",
     url: "/removal-success",
     type: "website",
-    siteName: "Salvage VIN History",
+    siteName: "AutoAuction",
   },
 
   twitter: {
     card: "summary",
     title: "Removal Request",
     description:
-      "Removal request payment confirmation for Salvage VIN History.",
+      "Removal request payment confirmation for AutoAuction.",
   },
 };
 
@@ -116,7 +116,7 @@ if (session_id && stripeKey) {
             fontWeight: 700,
           }}
         >
-          RETURN TO SALVAGE VIN HISTORY
+          RETURN TO AUTOAUCTION
         </Link>
       </main>
     );
@@ -187,7 +187,7 @@ if (session_id && stripeKey) {
           fontWeight: 700,
         }}
       >
-        RETURN TO SALVAGE VIN HISTORY
+        RETURN TO AUTOAUCTION
       </Link>
     </main>
   );

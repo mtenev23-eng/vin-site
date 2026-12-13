@@ -213,6 +213,7 @@ const { error } = await supabase
         },
         {
           onConflict: "nowpayments_payment_id",
+ignoreDuplicates: true,
         }
       );
 

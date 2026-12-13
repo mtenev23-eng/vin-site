@@ -130,7 +130,7 @@ Lot: ${lotNumber}`;
               }}
             >
               Request removal of this vehicle&apos;s auction record
-              and archived photos from AutoAuction and Salvage VIN History. Please
+              and archived photos from AutoAuction. Please
               submit a request only if you are the vehicle owner or
               are authorized to act on the owner&apos;s behalf.
             </p>
@@ -138,6 +138,7 @@ Lot: ${lotNumber}`;
             <div
               style={{
                 background: "#f6f7f8",
+                color: "#171717",
                 borderRadius: "9px",
                 padding: "16px",
                 marginBottom: "12px",

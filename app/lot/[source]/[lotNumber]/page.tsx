@@ -7,6 +7,8 @@ import { getSupabaseAdmin } from "../../../../lib/auth/supabase-admin";
 import AuctionSaleType from "../../../components/AuctionSaleType";
 import AuctionPhotoGallery from "../../../components/AuctionPhotoGallery";
 import AuctionCountdown from "../../../components/AuctionCountdown";
+import RemoveListingButton from "../../../components/RemoveListingButton";
+import SimilarAuctions from "../../../components/SimilarAuctions";
 export const dynamic = "force-dynamic";
 
 type RouteParams = {
@@ -242,13 +244,13 @@ export async function generateMetadata({
     title: `${vehicleName} - ${lot.auction_source} Lot ${lot.lot_number}`,
     description:
       `${vehicleName}, VIN ${lot.vin}. View auction photographs, reported damage, current bid and Buy Now information.`,
-    alternates: {
-      canonical,
-    },
-    robots: {
-      index: false,
-      follow: true,
-    },
+   alternates: {
+  canonical,
+},
+robots: {
+  index: process.env.AUTOAUCTION_INDEXING_ENABLED === "true",
+  follow: true,
+},
   };
 }
 
@@ -522,7 +524,11 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                   View Original Auction &rarr;
                 </a>
               )}
-
+<RemoveListingButton
+  vin={lot.vin}
+  auctionSource={lot.auction_source}
+  lotNumber={lot.lot_number}
+/>
              
 
             </div>
@@ -804,7 +810,14 @@ const auctionHistory = await getAuctionHistory(lot.vin);
   )}
 
 </section>
-
+<SimilarAuctions
+  vin={lot.vin}
+  make={lot.make}
+  model={lot.model}
+  normalizedModel={lot.normalized_model}
+  trim={lot.trim}
+  year={lot.year}
+/>
         {/* LISTING DISCLAIMER */}
 
         <section className="mb-10 mt-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -818,7 +831,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
             mileage, damage, prices and availability are
             subject to change. These details do not
             represent an independent vehicle inspection.
-            Salvage VIN History is not affiliated with
+            AutoAuction is not affiliated with
             Copart or IAAI.
           </p>
         </section>

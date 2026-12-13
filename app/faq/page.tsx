@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 
   robots: {
-    index: true,
+    index: process.env.AUTOAUCTION_INDEXING_ENABLED === "true",
     follow: true,
   },
 
@@ -38,13 +38,18 @@ const faqs = [
   {
     question: "What is AutoAuction?",
     answer:
-      "AutoAuction is a vehicle auction research platform that helps you explore vehicles previously listed or sold through Copart and IAAI. Archived records may include auction photos, final bids, mileage, damage information, lot numbers and other vehicle details.",
+  "AutoAuction is a vehicle auction research platform that allows you to browse upcoming Copart and IAAI auctions and research historical auction results. Currently, our inventory focuses on BMW vehicles. Available information may include current bids, Buy Now prices, confirmed sale prices, auction photos, mileage and reported damage.",
   },
   {
     question: "How can I search for a vehicle?",
     answer:
       "You can search using a VIN, auction lot number, manufacturer, model, year or trim. A VIN search opens the available vehicle auction history, while a lot number search helps you locate a specific auction record.",
   },
+  {
+  question: "Are current bids and Buy Now prices updated in real time?",
+  answer:
+    "Auction information is refreshed periodically throughout the day. Prices, availability and auction schedules may change between updates. Always verify the latest information directly with the auction company before making a purchasing decision.",
+},
   {
     question: "What is a VIN?",
     answer:
@@ -183,14 +188,14 @@ export default function FAQPage() {
           <div className="flex flex-wrap gap-3">
 
             <Link
-              href="/vin"
+              href="/search"
               className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60]"
             >
               Search Vehicles →
             </Link>
 
             <Link
-              href="/recent-auctions"
+              href="/auction-results"
               className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-semibold text-[#f3f4f6] transition-colors hover:border-[#f5b942]"
             >
               Browse Auction Results

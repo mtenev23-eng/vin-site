@@ -3,15 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "../lib/auth/supabase-admin";
 import AuctionSaleType from "./components/AuctionSaleType";
-
+import AuctionCountdown from "./components/AuctionCountdown";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: {
+  canonical: "/",
+},
   title: "Upcoming Vehicle Auctions & Auction Archive",
   description:
     "Browse upcoming Copart and IAAI vehicle auctions, explore historical auction results and search vehicles by VIN, lot number or model.",
   robots: {
-    index: false,
+    index: process.env.AUTOAUCTION_INDEXING_ENABLED === "true",
     follow: true,
   },
 };
@@ -94,10 +97,15 @@ function AuctionCard({
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
+<p className="mb-2 text-xs text-[var(--text-secondary)]">
+  {formatDate(card.date)}
+</p>
 
-        <p className="mb-2 text-xs text-[var(--text-secondary)]">
-          {formatDate(card.date)}
-        </p>
+{card.priceLabel === "Current bid" && card.date && (
+  <div className="mb-3">
+    <AuctionCountdown auctionDate={card.date} />
+  </div>
+)}
 
         <h3 className="mb-3 text-lg font-bold leading-tight">
           <Link
