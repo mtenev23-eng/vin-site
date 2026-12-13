@@ -60,7 +60,7 @@ export default async function AdminRequestsPage() {
 <InventoryOverview />
         <section>
           <h2 style={{ marginBottom: "16px" }}>
-            Paid VIN Removal Requests
+            Paid Listing Removal Requests
           </h2>
 
           {!paidRemovals?.length ? (
@@ -97,9 +97,11 @@ export default async function AdminRequestsPage() {
                     (request.payment_status === "paid" ||
                       request.payment_status === "finished") && (
                       <ApproveRemovalButton
-                        id={request.id}
-                        vin={request.vin}
-                      />
+  id={request.id}
+  vin={request.vin}
+  auctionSource={request.auction_source}
+  lotNumber={String(request.lot_number)}
+/>
                     )}
                 </div>
               ))}

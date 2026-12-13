@@ -165,9 +165,12 @@ export default function RemovalPolicyPage() {
           </h2>
 
           <p className={paragraphClass}>
-            An approved removal applies to auction records and
-associated images displayed on AutoAuction for the
-requested VIN.
+            An approved paid removal applies exclusively to the
+auction listing identified by the auction company and
+lot number submitted with the request, including its
+associated auction history and images.
+
+The removed listing will not be republished.
           </p>
 
           <p className={paragraphClass}>

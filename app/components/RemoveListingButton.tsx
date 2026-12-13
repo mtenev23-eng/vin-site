@@ -130,9 +130,7 @@ Lot: ${lotNumber}`;
               }}
             >
               Request removal of this vehicle&apos;s auction record
-              and archived photos from AutoAuction. Please
-              submit a request only if you are the vehicle owner or
-              are authorized to act on the owner&apos;s behalf.
+              and archived photos from AutoAuction.
             </p>
 
             <div

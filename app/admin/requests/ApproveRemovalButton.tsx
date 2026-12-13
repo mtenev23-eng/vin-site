@@ -4,11 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ApproveRemovalButton({
-  id,
+   id,
   vin,
+  auctionSource,
+  lotNumber,
 }: {
   id: number;
   vin: string;
+  auctionSource: string;
+  lotNumber: string;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -17,7 +21,7 @@ export default function ApproveRemovalButton({
   async function approve() {
     if (
       !window.confirm(
-        `Permanently remove ALL auction history for VIN ${vin}? This cannot be undone.`
+       `Permanently remove ${auctionSource} lot ${lotNumber} (VIN ${vin})?`
       )
     ) {
       return;

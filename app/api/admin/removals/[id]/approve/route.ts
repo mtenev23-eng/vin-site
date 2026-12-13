@@ -1,5 +1,4 @@
-﻿
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import {
@@ -13,10 +12,12 @@ export const runtime = "nodejs";
 type RemovalRecord = {
   id: number;
   vin: string;
+  auction_source: string;
+  lot_number: string;
   payment_provider: string | null;
   payment_status: string;
   removal_status: string;
-  affected_lot_paths: unknown;
+  created_at: string;
 };
 
 function paymentConfirmed(record: RemovalRecord): boolean {
@@ -25,16 +26,6 @@ function paymentConfirmed(record: RemovalRecord): boolean {
     : (record.payment_provider === null ||
         record.payment_provider === "stripe") &&
         record.payment_status === "paid";
-}
-
-function savedPaths(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-
-  return value.filter(
-    (path): path is string =>
-      typeof path === "string" &&
-      /^\/lot\/(copart|iaai)\/[A-Za-z0-9_-]+$/i.test(path)
-  );
 }
 
 export async function POST(
@@ -74,7 +65,7 @@ export async function POST(
     const { data: removal, error: lookupError } = await supabase
       .from("removal_requests")
       .select(
-        "id, vin, payment_provider, payment_status, removal_status, affected_lot_paths"
+        "id, vin, auction_source, lot_number, payment_provider, payment_status, removal_status, created_at"
       )
       .eq("id", id)
       .single();
@@ -100,46 +91,35 @@ export async function POST(
       });
     }
 
-    const vin = String(removal.vin).trim().toUpperCase();
+    
 
-    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
+    const vin = String(removal.vin).trim().toUpperCase();
+    const auctionSource = String(removal.auction_source)
+      .trim()
+      .toUpperCase();
+    const lotNumber = String(removal.lot_number).trim();
+
+    if (
+      !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin) ||
+      !["COPART", "IAAI"].includes(auctionSource) ||
+      !/^[0-9]+$/.test(lotNumber)
+    ) {
       return NextResponse.json(
-        { error: "Invalid VIN" },
+        { error: "Invalid listing details" },
         { status: 400 }
       );
     }
 
-    let lotPaths: string[] = [];
+    const lotPath =
+      `/lot/${auctionSource.toLowerCase()}/${lotNumber}`;
+
     let recovery = false;
 
     if (removal.removal_status === "pending_review") {
-      const { data: lots, error: lotsError } = await supabase
-        .from("auction_lots")
-        .select("auction_source, lot_number")
-        .eq("vin", vin);
-
-      if (lotsError) throw lotsError;
-const { data: apibaraLots, error: apibaraLotsError } =
-  await supabase
-    .from("upcoming_auctions")
-    .select("auction_source, lot_number")
-    .eq("vin", vin);
-
-if (apibaraLotsError) throw apibaraLotsError;
-      lotPaths = Array.from(
-        new Set([
-          ...savedPaths(removal.affected_lot_paths),
-          ...[...(lots ?? []), ...(apibaraLots ?? [])].map(
-            (lot) =>
-              `/lot/${String(lot.auction_source).toLowerCase()}/${lot.lot_number}`
-          ),
-        ])
-      );
-
-      const { data: claimed, error: claimError } = await supabase.rpc(
-        "claim_removal_request",
-        { p_request_id: Number(id) }
-      );
+      const { data: claimed, error: claimError } =
+        await supabase.rpc("claim_removal_request", {
+          p_request_id: Number(id),
+        });
 
       if (claimError) throw claimError;
 
@@ -149,34 +129,22 @@ if (apibaraLotsError) throw apibaraLotsError;
           { status: 409 }
         );
       }
-
-      const { error: pathsError } = await supabase
-        .from("removal_requests")
-        .update({ affected_lot_paths: lotPaths })
-        .eq("id", id)
-        .eq("removal_status", "processing");
-
-      if (pathsError) throw pathsError;
     } else if (removal.removal_status === "processing") {
-      const { data: claimed, error: claimError } = await supabase.rpc(
-        "claim_removal_recovery",
-        { p_request_id: Number(id) }
-      );
+      const { data: claimed, error: claimError } =
+        await supabase.rpc("claim_removal_recovery", {
+          p_request_id: Number(id),
+        });
 
       if (claimError) throw claimError;
 
       if (claimed !== true) {
         return NextResponse.json(
-          {
-            error:
-              "Removal is still processing or requires manual recovery.",
-          },
+          { error: "Removal is still processing." },
           { status: 409 }
         );
       }
 
       recovery = true;
-      lotPaths = savedPaths(removal.affected_lot_paths);
     } else {
       return NextResponse.json(
         { error: "Request is not eligible for approval" },
@@ -184,82 +152,78 @@ if (apibaraLotsError) throw apibaraLotsError;
       );
     }
 
+    const { error: pathsError } = await supabase
+      .from("removal_requests")
+      .update({ affected_lot_paths: [lotPath] })
+      .eq("id", id)
+      .eq("removal_status", "processing");
+
+    if (pathsError) throw pathsError;
+
     const { error: deleteError } = await supabase.rpc(
-      "remove_vehicle_history",
+      "remove_auction_listing",
       {
+        p_auction_source: auctionSource,
+        p_lot_number: lotNumber,
         p_vin: vin,
-        p_reason: `Approved paid removal request ${id}`,
+        p_reason: `Approved paid listing removal request ${id}`,
       }
     );
 
     if (deleteError) throw deleteError;
 
-    const [
-  vehicleResult,
-  lotsResult,
-  suppressionResult,
-  apibaraResult,
-] =
+    const [listingResult, suppressionResult] =
       await Promise.all([
         supabase
-          .from("vehicles")
-          .select("vin", { count: "exact", head: true })
-          .eq("vin", vin),
-        supabase
-          .from("auction_lots")
+          .from("upcoming_auctions")
           .select("id", { count: "exact", head: true })
-          .eq("vin", vin),
+          .eq("auction_source", auctionSource)
+          .eq("lot_number", lotNumber),
+
         supabase
-          .from("suppressed_vins")
-          .select("vin", { count: "exact", head: true })
-          .eq("vin", vin),
-          supabase
-  .from("upcoming_auctions")
-  .select("id", { count: "exact", head: true })
-  .eq("vin", vin),
+          .from("suppressed_upcoming_lots")
+          .select("lot_number", {
+            count: "exact",
+            head: true,
+          })
+          .eq("auction_source", auctionSource)
+          .eq("lot_number", lotNumber)
+          .eq("suppressed_vin", vin),
       ]);
 
-   if (
-  vehicleResult.error ||
-  lotsResult.error ||
-  suppressionResult.error ||
-  apibaraResult.error ||
-  vehicleResult.count !== 0 ||
-  lotsResult.count !== 0 ||
-  apibaraResult.count !== 0 ||
-  suppressionResult.count !== 1
-) {
-  throw new Error("VIN removal verification failed");
-}
-
-    revalidatePath(`/vin/${vin}`);
-
-    for (const path of lotPaths) {
-      revalidatePath(path);
+    if (
+      listingResult.error ||
+      suppressionResult.error ||
+      listingResult.count !== 0 ||
+      suppressionResult.count !== 1
+    ) {
+      throw new Error("Listing removal verification failed");
     }
 
+    revalidatePath(lotPath);
     revalidatePath("/");
-    revalidatePath("/recent-auctions");
     revalidatePath("/upcoming-auctions");
-revalidatePath("/auction-results");
-revalidatePath("/search");
+    revalidatePath("/auction-results");
+    revalidatePath("/search");
     revalidatePath("/sitemap.xml");
+    revalidatePath("/sitemap-lots/[page]", "page");
+    revalidatePath("/admin/requests");
 
-    // Immediately expire cached similar-auction recommendations.
     revalidateTag("vin-similar-lots", { expire: 0 });
-    // Expire cached Recently Added vehicles after a removal.
     revalidateTag("vin-recently-added", { expire: 0 });
-    const { data: completed, error: completeError } = await supabase
-      .from("removal_requests")
-      .update({
-        removal_status: "completed",
-        completed_at: new Date().toISOString(),
-        removal_error: null,
-      })
-      .eq("id", id)
-      .eq("removal_status", "processing")
-      .select("id")
-      .single();
+
+    const { data: completed, error: completeError } =
+      await supabase
+        .from("removal_requests")
+        .update({
+          removal_status: "completed",
+          completed_at: new Date().toISOString(),
+          removal_error: null,
+        })
+        .eq("id", id)
+        .eq("removal_status", "processing")
+        .select("id")
+        .single();
 
     if (completeError || !completed) {
       throw new Error("Failed to record removal completion");
@@ -268,8 +232,10 @@ revalidatePath("/search");
     return NextResponse.json({
       success: true,
       vin,
+      auctionSource,
+      lotNumber,
       recovered: recovery,
-      invalidatedLots: lotPaths.length,
+      invalidatedLots: 1,
     });
   } catch (error) {
     console.error("Removal approval failed:", error);
