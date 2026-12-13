@@ -54,14 +54,15 @@ if (paidRemovalsError) {
   );
 }
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f8f9fb",
-        padding: "40px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
+   <main
+  style={{
+    minHeight: "100vh",
+    backgroundColor: "#f8f9fb",
+    color: "#171717",
+    padding: "40px",
+    fontFamily: "Arial, sans-serif",
+  }}
+>
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
 <section style={{ marginBottom: "32px" }}>
   <h2>Paid VIN Removal Requests</h2>
