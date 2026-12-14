@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -11,7 +11,41 @@ import RemoveListingButton from "../../../components/RemoveListingButton";
 import SimilarAuctions from "../../../components/SimilarAuctions";
 import VinSpecifications from "../../../components/VinSpecifications";
 import { Suspense } from "react";
+import ImportCalculator from "../../../components/ImportCalculator";
+import { getImportPricing } from "../../../../lib/getImportPricing";
+
 export const dynamic = "force-dynamic";
+
+async function ImportPanel({
+  lot,
+  vehicleName
+}: {
+  lot: NonNullable<Awaited<ReturnType<typeof getAuction>>>;
+  vehicleName: string;
+}) {
+  const quote = await getImportPricing(lot).catch(error => {
+    console.error("Import pricing error:", error);
+    return null;
+  });
+
+  return (
+    <ImportCalculator
+      pricing={quote?.pricing ?? null}
+      auctionCurrency={lot.currency?.toUpperCase() === "CAD" ? "CAD" : quote?.isCanada && !lot.currency ? "CAD" : "USD"}
+      cadPerEur={quote?.cadPerEur ?? null}
+      usesFallback={quote?.usesFallback ?? false}
+      titleRequiresReview={quote?.titleRequiresReview ?? false}
+      imageUrl={lot.image_urls?.[0] ?? undefined}
+      currentBid={Number(lot.current_bid ?? 100)}
+      isElectric={quote?.isElectric ?? false}
+      rateDate={quote?.rateDate ?? ""}
+      vehicleName={vehicleName}
+      vin={lot.vin}
+      lotNumber={lot.lot_number}
+      auctionSource={lot.auction_source}
+    />
+  );
+}
 
 type RouteParams = {
   source: string;
@@ -515,16 +549,18 @@ const auctionHistory = await getAuctionHistory(lot.vin);
 
             <div className="mt-6 space-y-3">
 
-             {(lot.is_active && !lot.is_removed) && sourceUrl && (
-                <a
-                  href={sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-lg bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-black"
-                >
-                  View Original Auction &rarr;
-                </a>
-              )}
+             {(lot.is_active && !lot.is_removed) && (
+  <Suspense fallback={
+    <p className="py-4 text-sm text-[var(--text-secondary)]">
+      Loading import calculator...
+    </p>
+  }>
+    <ImportPanel
+      lot={lot}
+      vehicleName={vehicleName || lot.vin}
+    />
+  </Suspense>
+)}
 <RemoveListingButton
   vin={lot.vin}
   auctionSource={lot.auction_source}
@@ -720,12 +756,12 @@ const auctionHistory = await getAuctionHistory(lot.vin);
               : cycle.recorded_bid;
 
             const formattedPrice = price == null
-              ? "—"
+              ? "â€”"
               : `${price.toLocaleString("en-US")} ${cycle.currency || "USD"}`;
 
             const date = cycle.reported_sale_day
               || cycle.auction_date?.slice(0, 10)
-              || "—";
+              || "â€”";
 
             return (
               <tr
@@ -799,7 +835,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-3 text-[var(--text-secondary)]">
-                  {cycle.sale_type || "—"}
+                  {cycle.sale_type || "â€”"}
                 </td>
 
               </tr>
@@ -848,3 +884,6 @@ const auctionHistory = await getAuctionHistory(lot.vin);
     </main>
   );
 }
+
+
+
