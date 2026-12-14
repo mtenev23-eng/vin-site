@@ -38,7 +38,6 @@ export async function GET(
     .from("upcoming_auctions")
     .select("id, auction_source, lot_number")
     .eq("make", "BMW")
-    .eq("is_removed", false)
     .in("auction_source", ["COPART", "IAAI"])
     .gte("id", fromId)
     .lte("id", toId)

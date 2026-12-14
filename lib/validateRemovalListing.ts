@@ -54,7 +54,6 @@ export async function validateRemovalListing(
       .eq("auction_source", auctionSource)
       .eq("lot_number", lotNumber)
       .eq("make", "BMW")
-      .eq("is_removed", false)
       .maybeSingle();
 
   if (listingError) throw listingError;

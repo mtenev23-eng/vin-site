@@ -158,7 +158,6 @@ let query = admin
   )
   .eq("result_confirmed", true)
   .eq("auction_status", "finished")
-  .eq("upcoming_auctions.is_removed", false)
   .eq("upcoming_auctions.make", "BMW");
 
 // Search by VIN, lot number, model or trim.

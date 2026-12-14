@@ -283,7 +283,6 @@ export default async function SimilarAuctions(
         "upcoming_auctions.normalized_model",
         target.normalizedModel
       )
-      .eq("upcoming_auctions.is_removed", false)
       .neq("upcoming_auctions.vin", target.vin)
       .eq("auction_status", "finished")
       .eq("result_confirmed", true)

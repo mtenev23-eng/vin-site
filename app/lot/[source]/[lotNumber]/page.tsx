@@ -71,6 +71,7 @@ const getAuction = cache(async (
      image_urls,
 provider_updated_at,
 is_active,
+      is_removed,
 auction_outcome,
 sale_price,
 result_confirmed,
@@ -81,7 +82,6 @@ sale_status:raw_data->details->>sale_status
     .eq("auction_source", auctionSource)
 .eq("lot_number", lotNumber)
 .eq("make", "BMW")
-.eq("is_removed", false)
 .maybeSingle();
 
   if (error) {
@@ -117,7 +117,6 @@ mileage_unit,
       )
     `)
     .eq("upcoming_auctions.vin", vin)
-    .eq("upcoming_auctions.is_removed", false)
     .eq("upcoming_auctions.make", "BMW")
     .eq("result_confirmed", true)
     .eq("auction_status", "finished")
@@ -291,7 +290,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
             : "Result awaiting confirmation"
         : lot.auction_status === "live"
             ? "Live auction (reported)"
-            : lot.is_active
+            : (lot.is_active && !lot.is_removed)
                 ? datePassed
                     ? "Status awaiting update"
                     : lot.auction_date
@@ -325,7 +324,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
 
             <div className="min-w-0">
               <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
-                {lot.is_active ? "Upcoming Auction" : "Auction History"}
+                {(lot.is_active && !lot.is_removed) ? "Upcoming Auction" : "Auction History"}
               </p>
 
               <h1 className="break-words text-3xl font-bold tracking-tight sm:text-4xl">
@@ -430,12 +429,12 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 Lot #{lot.lot_number}
               </span>
             </div>
-            {lot.is_active && lot.auction_source === "COPART" && (
+            {(lot.is_active && !lot.is_removed) && lot.auction_source === "COPART" && (
   <div className="mb-4">
     <AuctionSaleType value={lot.sale_status} />
   </div>
 )}
-{lot.is_active ? (
+{(lot.is_active && !lot.is_removed) ? (
   <AuctionCountdown
     auctionDate={lot.auction_date}
     auctionStatus={lot.auction_status}
@@ -455,7 +454,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                 {lot.result_confirmed && lot.auction_outcome === "Sold"
   ? "Confirmed sale price"
-  : lot.is_active
+  : (lot.is_active && !lot.is_removed)
     ? "Last reported current bid"
     : "Last recorded bid"}
               </p>
@@ -469,7 +468,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
               </strong>
             </div>
 
-            {lot.is_active && lot.buy_now_price != null && (
+            {(lot.is_active && !lot.is_removed) && lot.buy_now_price != null && (
               <div className="mb-6 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4">
                 <p className="mb-2 text-xs uppercase tracking-wide text-[var(--text-secondary)]">
                   Buy Now price
@@ -516,7 +515,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
 
             <div className="mt-6 space-y-3">
 
-             {lot.is_active && sourceUrl && (
+             {(lot.is_active && !lot.is_removed) && sourceUrl && (
                 <a
                   href={sourceUrl}
                   target="_blank"

@@ -119,14 +119,14 @@ export default async function SearchPage({
       result_confirmed,
       sold_buy_now,
       is_active,
+      is_removed,
       thumbnail_url,
       sale_status:raw_data->details->>sale_status
       `,
       { count: "exact" }
     )
     .eq("make", "BMW")
-    .eq("is_removed", false)
-    .or("is_active.eq.true,and(auction_status.eq.finished,result_confirmed.eq.true)");
+    .or("and(is_active.eq.true,is_removed.eq.false),and(auction_status.eq.finished,result_confirmed.eq.true)");
 
   if (isVin) {
     query = query.eq(
@@ -300,7 +300,7 @@ export default async function SearchPage({
               ? lot.sale_price
               : lot.current_bid;
 
-            const status = lot.is_active
+            const status = (lot.is_active && !lot.is_removed)
               ? lot.auction_status === "live"
                 ? "Live Auction"
                 : "Upcoming"
@@ -308,7 +308,7 @@ export default async function SearchPage({
                 ? "Sold via Buy Now"
                 : lot.auction_outcome || "Completed";
 
-            const statusColor = lot.is_active
+            const statusColor = (lot.is_active && !lot.is_removed)
               ? "bg-blue-500/10 text-blue-400"
               : isSold
                 ? "bg-green-500/10 text-green-400"
@@ -364,7 +364,7 @@ export default async function SearchPage({
                       {status}
                     </span>
 
-                    {lot.is_active &&
+                    {(lot.is_active && !lot.is_removed) &&
                       lot.auction_source === "COPART" && (
                         <AuctionSaleType
                           value={lot.sale_status}
@@ -414,7 +414,7 @@ export default async function SearchPage({
                     <p className="text-xs text-[var(--text-secondary)]">
                       {isSold
                         ? "Confirmed sale price"
-                        : lot.is_active
+                        : (lot.is_active && !lot.is_removed)
                           ? "Current bid"
                           : "Recorded bid"}
                     </p>

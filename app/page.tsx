@@ -256,7 +256,6 @@ export default async function HomePage() {
         .eq("result_confirmed", true)
         .eq("auction_status", "finished")
         .eq("upcoming_auctions.make", "BMW")
-        .eq("upcoming_auctions.is_removed", false)
         .order("auction_date", {
           ascending: false,
           nullsFirst: false,
