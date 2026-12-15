@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { getSupabaseAdmin } from "../../lib/auth/supabase-admin";
 import AuctionCountdown from "./AuctionCountdown";
 
@@ -250,7 +250,7 @@ export default async function SimilarAuctions(
       .eq("is_active", true)
       .eq("is_removed", false)
       .neq("vin", target.vin)
-      .gte("auction_date", new Date().toISOString())
+      .gt("auction_date", new Date().toISOString())
       .order("auction_date", { ascending: true })
       .order("id", { ascending: true })
       .limit(100),

@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,7 +45,7 @@ const MAX_PAGES = 300;
 
 function formatPrice(price: number | null) {
   return price == null
-    ? "—"
+    ? "â€”"
     : `$${price.toLocaleString("en-US")}`;
 }
 
@@ -136,6 +136,7 @@ sale_status:raw_data->details->>sale_status
     )
     .eq("is_active", true)
     .eq("is_removed", false)
+    .or(`auction_date.gt.${new Date().toISOString()},auction_date.is.null`)
     .eq("make", "BMW");
 
   // Search by VIN, lot number, model or trim.
@@ -649,3 +650,4 @@ const lotUrl =
     </main>
   );
 }
+

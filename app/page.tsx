@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "../lib/auth/supabase-admin";
@@ -218,7 +218,7 @@ export default async function HomePage() {
         .eq("make", "BMW")
         .eq("is_active", true)
         .eq("is_removed", false)
-        .gte("auction_date", new Date().toISOString())
+        .gt("auction_date", new Date().toISOString())
         .order("auction_date", {
           ascending: true,
           nullsFirst: false,
@@ -227,7 +227,7 @@ export default async function HomePage() {
         .limit(8),
 
       admin
-        .from("auction_cycles")
+        .from("auction_archive")
         .select(`
           id,
           auction_date,
@@ -242,21 +242,18 @@ export default async function HomePage() {
           primary_damage,
           image_urls,
           sold_buy_now,
-          upcoming_auctions!inner (
-            auction_source,
-            lot_number,
-            vin,
-            year,
-            make,
-            model,
-            trim,
-            is_removed
-          )
+          auction_source,
+          lot_number,
+          vin,
+          year,
+          make,
+          model,
+          trim,
+          is_removed,
+          awaiting_result
         `)
-        .eq("result_confirmed", true)
-        .eq("auction_status", "finished")
-        .eq("upcoming_auctions.make", "BMW")
-        .order("auction_date", {
+        .eq("make", "BMW")
+        .order("effective_auction_date", {
           ascending: false,
           nullsFirst: false,
         })
@@ -311,11 +308,7 @@ export default async function HomePage() {
   const archiveCards: PreviewCard[] = [];
 
   for (const cycle of archiveResult.data || []) {
-    const lot = Array.isArray(cycle.upcoming_auctions)
-      ? cycle.upcoming_auctions[0]
-      : cycle.upcoming_auctions;
-
-    if (!lot) continue;
+    const lot = cycle;
 
     const isSold = cycle.auction_outcome === "Sold";
 
@@ -341,11 +334,13 @@ export default async function HomePage() {
       currency: cycle.currency,
       priceLabel: isSold
         ? "Confirmed sale price"
-        : "Recorded bid",
+        : cycle.awaiting_result ? "Last recorded bid" : "Recorded bid",
       status: isSold && cycle.sold_buy_now
         ? "Sold via Buy Now"
         : cycle.auction_outcome || "Completed",
-      statusColor: isSold
+      statusColor: cycle.awaiting_result
+        ? "bg-blue-500/10 text-blue-400"
+        : isSold
         ? "bg-green-500/10 text-green-400"
         : "bg-yellow-500/10 text-yellow-400",
       saleType: lot.auction_source === "COPART"
@@ -488,7 +483,7 @@ export default async function HomePage() {
               </h2>
 
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Explore completed auctions, confirmed sale prices
+                Explore past auctions, pending results, confirmed sale prices
                 and recorded bids.
               </p>
             </div>
@@ -506,7 +501,7 @@ export default async function HomePage() {
             <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text-secondary)]">
               {archiveResult.error
                 ? "Auction results are temporarily unavailable."
-                : "No completed auction records available."}
+                : "No auction records available."}
             </p>
           )}
 
@@ -551,3 +546,5 @@ export default async function HomePage() {
     </main>
   );
 }
+
+

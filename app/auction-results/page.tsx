@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +23,7 @@ export async function generateMetadata({
   return {
     title: "BMW Auction Results - Copart & IAAI",
     description:
-      "Browse completed BMW auction results from Copart and IAAI, including confirmed sale prices, recorded bids, mileage and vehicle damage.",
+      "Browse completed BMW auction results from Copart and IAAI, including pending results, confirmed sale prices, recorded bids, mileage and vehicle damage.",
     alternates: {
       canonical: "/auction-results",
     },
@@ -125,7 +125,7 @@ const params: AuctionFilters = Object.fromEntries(
 
   
 let query = admin
-  .from("auction_cycles")
+  .from("auction_archive")
   .select(
     `
     id,
@@ -141,24 +141,21 @@ let query = admin
     primary_damage,
     image_urls,
     sold_buy_now,
-    upcoming_auctions!inner (
-      auction_source,
-      lot_number,
-      vin,
-      year,
-      make,
-      model,
-      normalized_model,
-      trim,
-      is_removed,
-      is_active
-    )
+    auction_source,
+    lot_number,
+    vin,
+    year,
+    make,
+    model,
+    normalized_model,
+    trim,
+    is_removed,
+    is_active,
+    awaiting_result
     `,
     { count: "exact" }
   )
-  .eq("result_confirmed", true)
-  .eq("auction_status", "finished")
-  .eq("upcoming_auctions.make", "BMW");
+  .eq("make", "BMW");
 
 // Search by VIN, lot number, model or trim.
 const search = (params.q || "")
@@ -176,15 +173,14 @@ if (search) {
       `model.ilike.${pattern}`,
       `normalized_model.ilike.${pattern}`,
       `trim.ilike.${pattern}`,
-    ].join(","),
-    { referencedTable: "upcoming_auctions" }
+    ].join(",")
   );
 }
 
 // Model.
 if (params.model) {
   query = query.eq(
-    "upcoming_auctions.normalized_model",
+    "normalized_model",
     params.model
   );
 }
@@ -199,7 +195,7 @@ if (
   yearFrom <= 2100
 ) {
   query = query.gte(
-    "upcoming_auctions.year",
+    "year",
     yearFrom
   );
 }
@@ -210,7 +206,7 @@ if (
   yearTo <= 2100
 ) {
   query = query.lte(
-    "upcoming_auctions.year",
+    "year",
     yearTo
   );
 }
@@ -221,7 +217,7 @@ if (
   params.source === "IAAI"
 ) {
   query = query.eq(
-    "upcoming_auctions.auction_source",
+    "auction_source",
     params.source
   );
 }
@@ -233,7 +229,7 @@ if (
     .includes(params.saleType)
 ) {
   query = query
-    .eq("upcoming_auctions.auction_source", "COPART")
+    .eq("auction_source", "COPART")
     .eq("sale_type", params.saleType);
 }
 
@@ -289,7 +285,7 @@ function validDate(value: string | undefined) {
 // Auction date range (UTC).
 if (params.dateFrom && validDate(params.dateFrom)) {
   query = query.gte(
-    "auction_date",
+    "effective_auction_date",
     `${params.dateFrom}T00:00:00Z`
   );
 }
@@ -302,7 +298,7 @@ if (params.dateTo && validDate(params.dateTo)) {
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 
   query = query.lt(
-    "auction_date",
+    "effective_auction_date",
     nextDay.toISOString()
   );
 }
@@ -349,7 +345,7 @@ if (validNumber(params.maxMileage, 10000000)) {
 // Sorting.
 switch (params.sort) {
   case "oldest":
-    query = query.order("auction_date", {
+    query = query.order("effective_auction_date", {
       ascending: true,
       nullsFirst: false,
     });
@@ -374,14 +370,14 @@ switch (params.sort) {
     break;
 
   case "year-new":
-    query = query.order("upcoming_auctions(year)", {
+    query = query.order("year", {
       ascending: false,
       nullsFirst: false,
     });
     break;
 
   case "year-old":
-    query = query.order("upcoming_auctions(year)", {
+    query = query.order("year", {
       ascending: true,
       nullsFirst: false,
     });
@@ -397,7 +393,7 @@ switch (params.sort) {
     break;
 
   default:
-    query = query.order("auction_date", {
+    query = query.order("effective_auction_date", {
       ascending: false,
       nullsFirst: false,
     });
@@ -451,8 +447,8 @@ const { data: cycles, count, error } = await query
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Explore completed BMW auctions from Copart and
-            IAAI, including confirmed sale prices, recorded
+            Explore past BMW auctions from Copart and
+            IAAI, including pending results, confirmed sale prices, recorded
             bids, auction photographs and reported damage.
           </p>
 
@@ -480,7 +476,7 @@ const { data: cycles, count, error } = await query
             </h2>
 
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {total.toLocaleString("en-US")} completed
+              {total.toLocaleString("en-US")}
               auction records
             </p>
           </div>
@@ -492,20 +488,14 @@ const { data: cycles, count, error } = await query
 
         {!cycles?.length && (
           <p className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-            No completed auction records available.
+            No auction records available.
           </p>
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
           {(cycles || []).map(cycle => {
-            const lot = Array.isArray(
-              cycle.upcoming_auctions
-            )
-              ? cycle.upcoming_auctions[0]
-              : cycle.upcoming_auctions;
-
-            if (!lot) return null;
+            const lot = cycle;
 
             const vehicleName = [
               lot.year,
@@ -529,7 +519,9 @@ const { data: cycles, count, error } = await query
                 ? "Sold via Buy Now"
                 : cycle.auction_outcome || "Completed";
 
-            const outcomeColor = isSold
+            const outcomeColor = cycle.awaiting_result
+              ? "bg-blue-500/10 text-blue-400"
+              : isSold
               ? "bg-green-500/10 text-green-400"
               : cycle.auction_outcome === "Sold on Approval"
                 ? "bg-yellow-500/10 text-yellow-400"
@@ -641,7 +633,7 @@ const { data: cycles, count, error } = await query
                     <p className="text-xs text-[var(--text-secondary)]">
                       {isSold
                         ? "Confirmed sale price"
-                        : "Recorded bid"}
+                        : cycle.awaiting_result ? "Last recorded bid" : "Recorded bid"}
                     </p>
 
                     <p className="text-xl font-bold text-[var(--accent)]">
@@ -650,7 +642,7 @@ const { data: cycles, count, error } = await query
                   </div>
 
                   <Link
-                    href={`${lotUrl}#sales-history`}
+                    href={cycle.awaiting_result ? lotUrl : `${lotUrl}#sales-history`}
                     prefetch={false}
                     className="mt-4 rounded-lg border border-[var(--border-hover)] px-3 py-2.5 text-center text-sm font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
@@ -715,3 +707,5 @@ const { data: cycles, count, error } = await query
     </main>
   );
 }
+
+
