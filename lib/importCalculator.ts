@@ -10,7 +10,11 @@ export type ImportPricing = {
   evSurchargeUsd: number;
   historyRemovalFeeUsd: number;
   historyRemovalThresholdUsd: number;
-  customsRate: number;
+   customsRate: number;
+  customsThresholdUsd: number;
+  customsAddonUsd: number;
+  customsPercentRate: number;
+  customsFixedUsd: number;
   customsAgencyEur: number;
   commissionEur: number;
   usdPerEur: number;
@@ -47,13 +51,11 @@ export function calculateImportCost(
       ? pricing.historyRemovalFeeUsd
       : 0;
 
-  const customsValue =
-    auction.purchaseTotal + inland + ocean;
-
-  const customs = round(
-    customsValue * pricing.customsRate
+    const customs = round(
+    bidUsd <= pricing.customsThresholdUsd
+      ? (bidUsd + pricing.customsAddonUsd) * pricing.customsPercentRate
+      : pricing.customsFixedUsd
   );
-
   const eur = (usd: number) =>
     round(usd / pricing.usdPerEur);
 
