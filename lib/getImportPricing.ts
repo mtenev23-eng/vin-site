@@ -135,7 +135,11 @@ export async function getImportPricing(vehicle: Vehicle) {
     evSurchargeUsd: setting("ev_surcharge"),
     historyRemovalFeeUsd: setting("history_removal_fee"),
     historyRemovalThresholdUsd: setting("history_removal_threshold"),
-    customsRate: setting("customs_estimated_rate"),
+        customsRate: setting("customs_estimated_rate"),
+    customsThresholdUsd: setting("customs_threshold_usd"),
+    customsAddonUsd: setting("customs_addon_usd"),
+    customsPercentRate: setting("customs_rate"),
+    customsFixedUsd: setting("customs_fixed_usd"),
     customsAgencyEur: setting("customs_agency_fee"),
     commissionEur: setting("service_commission"),
     usdPerEur: Number(usd.units_per_eur)
