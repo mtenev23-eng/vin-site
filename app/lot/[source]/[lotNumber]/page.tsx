@@ -756,12 +756,12 @@ const auctionHistory = await getAuctionHistory(lot.vin);
               : cycle.recorded_bid;
 
             const formattedPrice = price == null
-              ? "â€”"
+              ? "—"
               : `${price.toLocaleString("en-US")} ${cycle.currency || "USD"}`;
 
             const date = cycle.reported_sale_day
               || cycle.auction_date?.slice(0, 10)
-              || "â€”";
+              || "—";
 
             return (
               <tr
@@ -835,7 +835,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-3 text-[var(--text-secondary)]">
-                  {cycle.sale_type || "â€”"}
+                  {cycle.sale_type || "—"}
                 </td>
 
               </tr>
@@ -884,6 +884,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
     </main>
   );
 }
+
 
 
 

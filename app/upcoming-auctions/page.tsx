@@ -45,7 +45,7 @@ const MAX_PAGES = 300;
 
 function formatPrice(price: number | null) {
   return price == null
-    ? "â€”"
+    ? "—"
     : `$${price.toLocaleString("en-US")}`;
 }
 
@@ -650,4 +650,5 @@ const lotUrl =
     </main>
   );
 }
+
 
