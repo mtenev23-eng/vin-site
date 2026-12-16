@@ -570,27 +570,13 @@ const auctionHistory = await getAuctionHistory(lot.vin);
 
             </div>
 
-            <div className="mt-6 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
-              <p>
-                Auction prices and availability may have
-                changed since the last provider update.
-                Confirm all information with the original
-                auction platform before bidding.
-              </p>
-
-              <p className="mt-3">
-                Last provider update:{" "}
-                {formatDate(lot.provider_updated_at)}
-              </p>
-
-          {datePassed && !lot.result_confirmed && (
-                <p className="mt-3 font-semibold text-[var(--accent)]">
-                  The reported auction time has passed.
-                  The latest result is not yet available
-                  in our inventory.
-                </p>
-              )}
-            </div>
+            {datePassed && !lot.result_confirmed && (
+              <div className="mt-6 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 text-xs leading-relaxed text-[var(--accent)]">
+                The reported auction time has passed.
+                The latest result is not yet available
+                in our inventory.
+              </div>
+            )}
 
           </aside>
         </section>

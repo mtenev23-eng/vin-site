@@ -48,7 +48,7 @@ export default function ImportCalculator({
     Math.max(100, currentBid || 100)
   );
 
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [showContact, setShowContact] = useState(false);
 
   const isCad = auctionCurrency === "CAD";
@@ -176,12 +176,11 @@ export default function ImportCalculator({
         {pricing ? "Place Bid" : "Request Import Quote"}
       </button>
 
-      <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-        Estimated costs only. Customs valuation is subject
-        to confirmation. Repairs and registration excluded.
-        {rateDate && ` Exchange rate: ${rateDate}.`}
-        {isCad && " Canadian auction fees are approximated using the US fee schedule."}
-      </p>
+      {isCad && (
+        <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Canadian auction fees are approximated using the US fee schedule.
+        </p>
+      )}
 
       {usesFallback && (
         <p className="mt-3 text-xs text-[var(--text-secondary)]">
