@@ -405,6 +405,7 @@ const { data: cycles, count, error } = await query
 
 
   if (error) {
+    if (error.code === "PGRST103" && currentPage > 1) notFound();
     console.error("Auction results lookup error:", error);
     throw new Error("Failed to load auction results");
   }

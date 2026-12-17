@@ -366,6 +366,7 @@ if (
 
 
   if (error) {
+    if (error.code === "PGRST103" && currentPage > 1) notFound();
     console.error("Upcoming auctions query error:", error);
 
     return (
