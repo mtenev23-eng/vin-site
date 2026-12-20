@@ -1,8 +1,13 @@
-
+﻿
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
+import {
+  AUCTION_MAKES,
+  AUCTION_MAKE_LABELS,
+  AUCTION_MODELS,
+} from "../../utils/auctionMakes";
 import { DAMAGE_GROUPS } from "./auctionFilterConstants";
 
 export type AuctionFilters = {
@@ -29,14 +34,7 @@ export type AuctionFilters = {
   page?: string;
 };
 
-const MODELS = [
-  "1 Series", "2 Series", "3 Series", "4 Series",
-  "5 Series", "6 Series", "7 Series", "8 Series",
-  "i3", "i4", "i5", "i7", "i8", "iX",
-  "M2", "M3", "M4", "M5", "M6", "M8",
-  "X1", "X2", "X3", "X4", "X5", "X6", "X7",
-  "XM", "Z3", "Z4",
-];
+
 
 const CONDITIONS = [
   "Run & Drive",
@@ -64,6 +62,13 @@ export default function UpcomingAuctionFilters({
   mode?: "upcoming" | "archive";
 }) {
   const isArchive = mode === "archive";
+
+  const [make, setMake] = useState(filters.make || "");
+  const [model, setModel] = useState(filters.model || "");
+
+  const models = make
+    ? AUCTION_MODELS[make] || []
+    : Array.from(new Set(Object.values(AUCTION_MODELS).flat())).sort();
 
   const baseUrl = isArchive
     ? "/auction-results"
@@ -115,10 +120,19 @@ export default function UpcomingAuctionFilters({
           <select
             id="auction-make"
             name="make"
-            defaultValue="BMW"
+            value={make}
+            onChange={e => {
+              setMake(e.target.value);
+              setModel("");
+            }}
             className={fieldClass}
           >
-            <option value="BMW">BMW</option>
+            <option value="">All makes</option>
+            {AUCTION_MAKES.map(item => (
+              <option key={item} value={item}>
+                {AUCTION_MAKE_LABELS[item]}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -129,11 +143,12 @@ export default function UpcomingAuctionFilters({
           <select
             id="auction-model"
             name="model"
-            defaultValue={filters.model || ""}
+            value={model}
+            onChange={e => setModel(e.target.value)}
             className={fieldClass}
           >
             <option value="">All models</option>
-            {MODELS.map(model => (
+            {models.map(model => (
               <option key={model} value={model}>
                 {model}
               </option>

@@ -1,3 +1,4 @@
+﻿import { AUCTION_MAKES } from "../utils/auctionMakes";
 
 import { getSupabaseAdmin } from "@/lib/auth/supabase-admin";
 
@@ -53,7 +54,7 @@ export async function validateRemovalListing(
       .eq("vin", vin)
       .eq("auction_source", auctionSource)
       .eq("lot_number", lotNumber)
-      .eq("make", "BMW")
+      .in("make", [...AUCTION_MAKES])
       .maybeSingle();
 
   if (listingError) throw listingError;

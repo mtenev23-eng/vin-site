@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -38,7 +38,7 @@ const faqs = [
   {
     question: "What is AutoAuction?",
     answer:
-  "AutoAuction is a vehicle auction research platform that allows you to browse upcoming Copart and IAAI auctions and research historical auction results. Currently, our inventory focuses on BMW vehicles. Available information may include current bids, Buy Now prices, confirmed sale prices, auction photos, mileage and reported damage.",
+  "AutoAuction is a vehicle auction research platform that allows you to browse upcoming Copart and IAAI auctions and research historical auction results. Available information may include current bids, Buy Now prices, confirmed sale prices, auction photos, mileage and reported damage.",
   },
   {
     question: "How can I search for a vehicle?",

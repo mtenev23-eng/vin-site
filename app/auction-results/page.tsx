@@ -2,6 +2,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  AUCTION_MAKES,
+  isAuctionMake,
+} from "../../utils/auctionMakes";
 import { getSupabaseAdmin } from "../../lib/auth/supabase-admin";
 import AuctionSaleType from "../components/AuctionSaleType";
 import UpcomingAuctionFilters, {
@@ -21,9 +25,9 @@ export async function generateMetadata({
   const hasParameters = Object.keys(params).length > 0;
 
   return {
-    title: "BMW Auction Results - Copart & IAAI",
+    title: "Vehicle Auction Results - Copart & IAAI",
     description:
-      "Browse completed BMW auction results from Copart and IAAI, including pending results, confirmed sale prices, recorded bids, mileage and vehicle damage.",
+      "Browse historical vehicle auction results from Copart and IAAI, including pending results, confirmed sale prices, recorded bids, mileage and vehicle damage.",
     alternates: {
       canonical: "/auction-results",
     },
@@ -155,7 +159,12 @@ let query = admin
     `,
     { count: "exact" }
   )
-  .eq("make", "BMW");
+  .in("make", [...AUCTION_MAKES]);
+
+  if (params.make) {
+    if (!isAuctionMake(params.make)) notFound();
+    query = query.eq("make", params.make);
+  }
 
 // Search by VIN, lot number, model or trim.
 const search = (params.q || "")
@@ -444,11 +453,11 @@ const { data: cycles, count, error } = await query
           </p>
 
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            BMW Auction Results
+            Vehicle Auction Results
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Explore past BMW auctions from Copart and
+            Explore past vehicle auctions from Copart and
             IAAI, including pending results, confirmed sale prices, recorded
             bids, auction photographs and reported damage.
           </p>

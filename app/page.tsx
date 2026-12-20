@@ -1,4 +1,5 @@
-﻿
+﻿import { AUCTION_MAKES } from "../utils/auctionMakes";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "../lib/auth/supabase-admin";
@@ -215,7 +216,7 @@ export default async function HomePage() {
           thumbnail_url,
           sale_status:raw_data->details->>sale_status
         `)
-        .eq("make", "BMW")
+        .in("make", [...AUCTION_MAKES])
         .eq("is_active", true)
         .eq("is_removed", false)
         .gt("auction_date", new Date().toISOString())
@@ -252,7 +253,7 @@ export default async function HomePage() {
           is_removed,
           awaiting_result
         `)
-        .eq("make", "BMW")
+        .in("make", [...AUCTION_MAKES])
         .order("effective_auction_date", {
           ascending: false,
           nullsFirst: false,
@@ -397,7 +398,7 @@ export default async function HomePage() {
           </form>
 
           <p className="mt-4 text-sm text-[var(--text-secondary)]">
-            Try: BMW M340i, BMW X5 or a 17-character VIN
+            Try: M340i, GLE 450 or a 17-character VIN
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -530,7 +531,7 @@ export default async function HomePage() {
         </p>
 
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-          Inventory coverage currently focuses on BMW vehicles.
+          Our vehicle inventory is regularly updated.
           Auction information and prices may change, and recorded
           prices may exclude auction fees, taxes and transportation.
         </p>

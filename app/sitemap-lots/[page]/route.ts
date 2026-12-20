@@ -1,3 +1,4 @@
+﻿import { AUCTION_MAKES } from "../../../utils/auctionMakes";
 import { getSupabaseAdmin } from "../../../lib/auth/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export async function GET(
   const { data: lots, error } = await supabase
     .from("upcoming_auctions")
     .select("id, auction_source, lot_number")
-    .eq("make", "BMW")
+    .in("make", [...AUCTION_MAKES])
     .in("auction_source", ["COPART", "IAAI"])
     .gte("id", fromId)
     .lte("id", toId)

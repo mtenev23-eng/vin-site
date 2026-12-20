@@ -1,4 +1,5 @@
-﻿
+﻿import { AUCTION_MAKES } from "../../../../utils/auctionMakes";
+
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -115,7 +116,7 @@ sale_status:raw_data->details->>sale_status
     `)
     .eq("auction_source", auctionSource)
 .eq("lot_number", lotNumber)
-.eq("make", "BMW")
+.in("make", [...AUCTION_MAKES])
 .maybeSingle();
 
   if (error) {
@@ -151,7 +152,7 @@ mileage_unit,
       )
     `)
     .eq("upcoming_auctions.vin", vin)
-    .eq("upcoming_auctions.make", "BMW")
+    .in("upcoming_auctions.make", [...AUCTION_MAKES])
     .eq("result_confirmed", true)
     .eq("auction_status", "finished")
     .order("auction_date", { ascending: false })
@@ -334,7 +335,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
   
 
   const modelUrl =
-    `/upcoming-auctions?model=${encodeURIComponent(
+    `/upcoming-auctions?make=${encodeURIComponent(lot.make || "")}&model=${encodeURIComponent(
       lot.normalized_model || ""
     )}`;
 
@@ -370,7 +371,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 prefetch={false}
                 className="mt-3 inline-block text-sm text-[var(--accent)] hover:underline"
               >
-                Browse more BMW {lot.normalized_model} auctions
+                Browse more {lot.make} {lot.normalized_model} auctions
               </Link>
 
               <div className="mt-6">

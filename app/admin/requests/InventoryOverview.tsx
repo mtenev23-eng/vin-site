@@ -1,4 +1,4 @@
-import { getSupabaseAdmin } from "../../../lib/auth/supabase-admin";
+﻿import { getSupabaseAdmin } from "../../../lib/auth/supabase-admin";
 
 type InventoryStats = {
   unique_vehicles: number;
@@ -50,7 +50,7 @@ export default async function InventoryOverview() {
   const metrics = stats
     ? [
         {
-          label: "Unique BMWs",
+          label: "Unique Vehicles",
           value: stats.unique_vehicles,
         },
         {

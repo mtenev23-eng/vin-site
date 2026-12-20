@@ -1,3 +1,4 @@
+﻿import { AUCTION_MAKES } from "../../utils/auctionMakes";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -125,7 +126,7 @@ export default async function SearchPage({
       `,
       { count: "exact" }
     )
-    .eq("make", "BMW")
+    .in("make", [...AUCTION_MAKES])
     .or("and(is_active.eq.true,is_removed.eq.false),and(auction_status.eq.finished,result_confirmed.eq.true)");
 
   if (isVin) {
