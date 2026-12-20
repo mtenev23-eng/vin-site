@@ -494,8 +494,7 @@ const { data: cycles, count, error } = await query
             </h2>
 
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {total.toLocaleString("en-US")}
-              auction records
+              {total.toLocaleString("en-US")} auction records
             </p>
           </div>
 
