@@ -1,3 +1,35 @@
+﻿const {
+    isExcludedMercedesVehicle,
+    normalizeMercedesModel
+} = require("./mercedesModels.cjs");
+
+const SUPPORTED_MAKES = ["BMW", "MERCEDES-BENZ"];
+
+function normalizeMake(make) {
+    return String(make ?? "").trim().toUpperCase();
+}
+
+function isExcludedVehicle(make, model, vehicleType) {
+    switch (normalizeMake(make)) {
+        case "BMW":
+            return isExcludedBmwVehicle(model, vehicleType);
+        case "MERCEDES-BENZ":
+            return isExcludedMercedesVehicle(model, vehicleType);
+        default:
+            return true;
+    }
+}
+
+function normalizeVehicleModel(make, model, vehicleType) {
+    switch (normalizeMake(make)) {
+        case "BMW":
+            return normalizeBmwModel(model, vehicleType);
+        case "MERCEDES-BENZ":
+            return normalizeMercedesModel(model, vehicleType);
+        default:
+            return null;
+    }
+}
 const fs = require("node:fs");
 const zlib = require("node:zlib");
 const readline = require("node:readline");
@@ -177,7 +209,8 @@ const soldBuyNow =
 
         make: String(record.make ?? "").trim().toUpperCase(),
         model: record.model ?? null,
-        normalized_model: normalizeBmwModel(
+        normalized_model: normalizeVehicleModel(
+            record.make,
             record.model,
             record.type
         ),
@@ -443,6 +476,7 @@ async function main() {
         copart: 0,
         iaai: 0,
         bmw: 0,
+        mercedesBenz: 0,
         otherMakes: 0,
         invalidVins: 0,
         invalidLots: 0,
@@ -582,6 +616,8 @@ console.log(JSON.stringify({
 
         if (make === "BMW") {
             stats.bmw++;
+        } else if (make === "MERCEDES-BENZ") {
+            stats.mercedesBenz++;
         } else {
             stats.otherMakes++;
         }
@@ -610,7 +646,8 @@ console.log(JSON.stringify({
         increment(stats.outcomes, record.auction?.outcome_status);
         increment(stats.vehicleTypes, record.type);
 increment(modelCounts, record.model);
-const normalizedModel = normalizeBmwModel(
+const normalizedModel = normalizeVehicleModel(
+    record.make,
     record.model,
     record.type
 );
@@ -619,7 +656,7 @@ const vehicleType = String(record.type ?? "")
     .trim()
     .toUpperCase();
 
-if (isExcludedBmwVehicle(record.model, record.type)) {
+if (isExcludedVehicle(record.make, record.model, record.type)) {
     excludedVehicleTypes++;
 
 } else if (normalizedModel) {
@@ -664,7 +701,7 @@ mapped_result: (() => {
 try {
     const mapped = mapApibaraRecord(record);
 
-    if (isExcludedBmwVehicle(record.model, record.type)) {
+    if (isExcludedVehicle(record.make, record.model, record.type)) {
         mappingStats.excluded++;
     } else if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(mapped.vin)) {
         mappingStats.invalidVin++;
@@ -673,7 +710,7 @@ try {
         !/^\d+$/.test(mapped.lot_number)
     ) {
         mappingStats.invalidLot++;
-    } else if (!mapped.normalized_model || mapped.make !== "BMW") {
+    } else if (!mapped.normalized_model || !SUPPORTED_MAKES.includes(mapped.make)) {
         mappingStats.unclassified++;
     } else {
         mappingStats.eligible++;
@@ -812,7 +849,7 @@ if (mapped.sold_buy_now) {
     console.log("\n=== INSPECTION RESULTS ===");
     console.log(JSON.stringify(stats, null, 2));
     console.log("\nUnique auction lots:", seenLots.size);
-    console.log("\n=== BMW MODEL DISTRIBUTION ===");
+    console.log("\n=== VEHICLE MODEL DISTRIBUTION ===");
 
 console.table(
     Object.entries(modelCounts)
@@ -821,7 +858,7 @@ console.table(
 );
 
 console.log("Unique model names:", Object.keys(modelCounts).length);
-console.log("\n=== NORMALIZED BMW MODELS ===");
+console.log("\n=== NORMALIZED VEHICLE MODELS ===");
 
 console.table(
     Object.entries(normalizedModelCounts)
