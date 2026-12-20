@@ -173,17 +173,25 @@ const search = (params.q || "")
   .trim();
 
 if (search) {
-  const pattern = `%${search.replace(/\s+/g, "%")}%`;
+  const words = search.split(/\s+/).slice(0, 8);
 
-  query = query.or(
-    [
+  for (const word of words) {
+    if (/^(19|20)\d{2}$/.test(word)) {
+      query = query.eq("year", Number(word));
+      continue;
+    }
+
+    const pattern = `%${word}%`;
+
+    query = query.or([
       `vin.ilike.${pattern}`,
       `lot_number.ilike.${pattern}`,
+      `make.ilike.${pattern}`,
       `model.ilike.${pattern}`,
       `normalized_model.ilike.${pattern}`,
       `trim.ilike.${pattern}`,
-    ].join(",")
-  );
+    ].join(","));
+  }
 }
 
 // Model.
