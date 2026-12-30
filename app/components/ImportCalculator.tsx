@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import {
@@ -171,7 +171,7 @@ export default function ImportCalculator({
       <button
         type="button"
         onClick={() => setShowContact(true)}
-        className="mt-5 w-full rounded-lg bg-[var(--accent)] px-4 py-3 font-bold text-black"
+        className="mt-5 w-full rounded-lg bg-[var(--accent)] px-4 py-3 font-bold text-[var(--accent-foreground)]"
       >
         {pricing ? "Place Bid" : "Request Import Quote"}
       </button>
@@ -190,7 +190,7 @@ export default function ImportCalculator({
       )}
 
       {titleRequiresReview && (
-        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-500">
+        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800">
           Title documentation requires verification before purchase.
           Export and registration eligibility are not guaranteed.
         </p>
@@ -276,11 +276,3 @@ export default function ImportCalculator({
     </div>
   );
 }
-
-
-
-
-
-
-
-

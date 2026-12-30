@@ -35,27 +35,27 @@ export const metadata: Metadata = {
 };
 
 const sectionClass =
-  "border-b border-[#2d313a] pb-8";
+  "border-b border-[var(--border)] pb-8";
 
 const headingClass =
-  "mb-4 text-xl font-bold text-[#f3f4f6]";
+  "mb-4 text-xl font-bold text-[var(--text-primary)]";
 
 const paragraphClass =
-  "mb-3 text-sm leading-7 text-[#9ca3af]";
+  "mb-3 text-sm leading-7 text-[var(--text-secondary)]";
 
 const listClass =
-  "mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[#9ca3af] marker:text-[#f5b942]";
+  "mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--text-secondary)] marker:text-[var(--accent)]";
 
 export default function RemovalPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
 
       {/* HERO */}
 
-      <section className="border-b border-[#2d313a] bg-[#1b1e25]">
+      <section className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-[1240px] px-6 py-10">
 
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#f5b942]">
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
             Policies &amp; Support
           </div>
 
@@ -63,12 +63,12 @@ export default function RemovalPolicyPage() {
             Removal Policy
           </h1>
 
-          <p className="mb-4 max-w-[720px] text-sm leading-7 text-[#9ca3af]">
+          <p className="mb-4 max-w-[720px] text-sm leading-7 text-[var(--text-secondary)]">
             Information about requesting the removal of archived
             vehicle auction records and photos from AutoAuction.
           </p>
 
-          <p className="text-xs text-[#9ca3af]">
+          <p className="text-xs text-[var(--text-secondary)]">
             Last updated: December 13, 2026
           </p>
 
@@ -102,17 +102,17 @@ export default function RemovalPolicyPage() {
             Removal Request Fee
           </h2>
 
-          <div className="rounded-xl border border-[#414650] bg-[#1b1e25] p-6">
+          <div className="rounded-xl border border-[var(--border-hover)] bg-[var(--surface)] p-6">
 
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#9ca3af]">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Removal processing fee
             </div>
 
-            <div className="mb-4 text-4xl font-bold text-[#f5b942]">
+            <div className="mb-4 text-4xl font-bold text-[var(--accent)]">
               $39
             </div>
 
-            <p className="text-sm leading-7 text-[#9ca3af]">
+            <p className="text-sm leading-7 text-[var(--text-secondary)]">
               The fee covers the review and processing of a paid
               removal request. Payment does not automatically
               guarantee removal. Each request is reviewed before
@@ -226,13 +226,13 @@ The removed listing will not be republished.
 
         {/* SUPPORT */}
 
-        <section className="rounded-xl border border-[#2d313a] bg-[#1b1e25] p-6">
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
 
           <h2 className={headingClass}>
             Questions About a Removal?
           </h2>
 
-          <p className="mb-5 text-sm leading-7 text-[#9ca3af]">
+          <p className="mb-5 text-sm leading-7 text-[var(--text-secondary)]">
             For removal questions, data corrections or privacy-related
 requests, contact us through Telegram.
           </p>
@@ -242,20 +242,20 @@ requests, contact us through Telegram.
   href="https://t.me/AutoAuctionBase"
   target="_blank"
   rel="noopener noreferrer"
-  className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-semibold text-[#f3f4f6] transition-colors hover:border-[#f5b942]"
+  className="rounded-lg border border-[var(--border-hover)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)]"
 >
   Contact Us on Telegram
 </a>
             <Link
               href="/search"
-              className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60]"
+              className="rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Find Your Vehicle →
             </Link>
 
             <Link
               href="/faq"
-              className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-semibold text-[#f3f4f6] transition-colors hover:border-[#f5b942]"
+              className="rounded-lg border border-[var(--border-hover)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)]"
             >
               View FAQ
             </Link>
@@ -268,7 +268,7 @@ requests, contact us through Telegram.
         <div className="pt-2">
           <Link
             href="/"
-            className="text-sm font-semibold text-[#f5b942] hover:underline"
+            className="text-sm font-semibold text-[var(--accent)] hover:underline"
           >
             ← Return to AutoAuction
           </Link>

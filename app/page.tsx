@@ -1,4 +1,4 @@
-﻿import { AUCTION_MAKES } from "../utils/auctionMakes";
+import { AUCTION_MAKES } from "../utils/auctionMakes";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -300,7 +300,7 @@ export default async function HomePage() {
       status: lot.auction_status === "live"
         ? "Live Auction"
         : "Upcoming",
-      statusColor: "bg-blue-500/10 text-blue-400",
+      statusColor: "bg-blue-500/10 text-blue-700",
       saleType: lot.auction_source === "COPART"
         ? lot.sale_status
         : null,
@@ -340,10 +340,10 @@ export default async function HomePage() {
         ? "Sold via Buy Now"
         : cycle.auction_outcome || "Completed",
       statusColor: cycle.awaiting_result
-        ? "bg-blue-500/10 text-blue-400"
+        ? "bg-blue-500/10 text-blue-700"
         : isSold
-        ? "bg-green-500/10 text-green-400"
-        : "bg-yellow-500/10 text-yellow-400",
+        ? "bg-green-500/10 text-green-700"
+        : "bg-yellow-500/10 text-yellow-700",
       saleType: lot.auction_source === "COPART"
         ? cycle.sale_type
         : null,
@@ -357,7 +357,7 @@ export default async function HomePage() {
 
       <section
         id="search"
-        className="scroll-mt-24 border-b border-[var(--border)] bg-[radial-gradient(ellipse_at_top_right,#29251c_0%,#101216_65%)]"
+        className="scroll-mt-24 border-b border-[var(--border)] bg-[var(--background)]"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-20">
 
@@ -391,7 +391,7 @@ export default async function HomePage() {
 
             <button
               type="submit"
-              className="rounded-lg bg-[var(--accent)] px-8 py-4 font-bold text-black hover:opacity-90"
+              className="rounded-lg bg-[var(--accent)] px-8 py-4 font-bold text-[var(--accent-foreground)] hover:opacity-90"
             >
               Search Vehicles
             </button>
@@ -405,7 +405,7 @@ export default async function HomePage() {
 
             <Link
               href="/upcoming-auctions"
-              className="rounded-lg bg-[var(--accent)] px-8 py-3.5 text-center font-bold text-black hover:opacity-90"
+              className="rounded-lg bg-[var(--accent)] px-8 py-3.5 text-center font-bold text-[var(--accent-foreground)] hover:opacity-90"
             >
               Upcoming Auctions &rarr;
             </Link>
@@ -547,5 +547,3 @@ export default async function HomePage() {
     </main>
   );
 }
-
-

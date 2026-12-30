@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { getSupabaseAdmin } from "../../lib/auth/supabase-admin";
 import AuctionCountdown from "./AuctionCountdown";
 
@@ -149,7 +149,7 @@ function SimilarAuctionCard({
           </div>
         ) : (
           <div className="mb-3">
-            <span className="rounded-md bg-green-500/10 px-2.5 py-1 text-xs font-bold text-green-400">
+            <span className="rounded-md bg-green-500/10 px-2.5 py-1 text-xs font-bold text-green-700">
               Sold
             </span>
           </div>

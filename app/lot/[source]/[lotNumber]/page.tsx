@@ -1,4 +1,4 @@
-﻿import { AUCTION_MAKES } from "../../../../utils/auctionMakes";
+import { AUCTION_MAKES } from "../../../../utils/auctionMakes";
 
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -456,7 +456,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
           <aside className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7">
 
             <div className="mb-5 flex flex-wrap items-center gap-3">
-              <span className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-black">
+              <span className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent-foreground)]">
                 {lot.auction_source}
               </span>
 
@@ -477,7 +477,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
 ) : (
   <div className={`mb-5 rounded-lg border p-4 ${
     lot.result_confirmed && lot.auction_outcome === "Sold"
-      ? "border-green-500/30 bg-green-500/10 text-green-400"
+      ? "border-green-500/30 bg-green-500/10 text-green-700"
       : "border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]"
   }`}>
     <p className="text-sm font-bold">
@@ -759,8 +759,8 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 <td className="px-4 py-3">
                   <span className={`rounded px-2 py-1 text-xs font-bold ${
                     relatedLot.auction_source === "COPART"
-                      ? "bg-blue-500/15 text-blue-400"
-                      : "bg-red-500/15 text-red-400"
+                      ? "bg-blue-500/15 text-blue-700"
+                      : "bg-red-500/15 text-red-700"
                   }`}>
                     {relatedLot.auction_source}
                   </span>
@@ -808,11 +808,11 @@ const auctionHistory = await getAuctionHistory(lot.vin);
                 <td className="whitespace-nowrap px-4 py-3">
                   <span className={`rounded px-2 py-1 text-xs font-semibold ${
                     isSold
-                      ? "bg-green-500/10 text-green-400"
+                      ? "bg-green-500/10 text-green-700"
                       : cycle.auction_outcome === "Sold on Approval"
-                        ? "bg-yellow-500/10 text-yellow-400"
+                        ? "bg-yellow-500/10 text-yellow-700"
                         : cycle.auction_outcome?.toLowerCase() === "not sold"
-                          ? "bg-red-500/10 text-red-400"
+                          ? "bg-red-500/10 text-red-700"
                           : "bg-[var(--background)] text-[var(--text-secondary)]"
                   }`}>
                     {cycle.sold_buy_now && isSold
@@ -871,7 +871,3 @@ const auctionHistory = await getAuctionHistory(lot.vin);
     </main>
   );
 }
-
-
-
-

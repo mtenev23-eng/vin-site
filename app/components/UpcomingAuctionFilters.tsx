@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import Link from "next/link";
@@ -503,7 +503,7 @@ export default function UpcomingAuctionFilters({
 
         <button
           type="submit"
-          className="rounded-lg bg-[var(--accent)] px-8 py-3 text-sm font-bold text-black transition-opacity hover:opacity-90"
+          className="rounded-lg bg-[var(--accent)] px-8 py-3 text-sm font-bold text-[var(--accent-foreground)] transition-opacity hover:opacity-90"
         >
           {isArchive
             ? "Search Archive"

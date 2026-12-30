@@ -1,4 +1,4 @@
-﻿import { AUCTION_MAKES } from "../../utils/auctionMakes";
+import { AUCTION_MAKES } from "../../utils/auctionMakes";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -230,7 +230,7 @@ export default async function SearchPage({
 
             <button
               type="submit"
-              className="rounded-lg bg-[var(--accent)] px-8 py-3 font-bold text-black"
+              className="rounded-lg bg-[var(--accent)] px-8 py-3 font-bold text-[var(--accent-foreground)]"
             >
               Search Vehicles
             </button>
@@ -310,10 +310,10 @@ export default async function SearchPage({
                 : lot.auction_outcome || "Completed";
 
             const statusColor = (lot.is_active && !lot.is_removed)
-              ? "bg-blue-500/10 text-blue-400"
+              ? "bg-blue-500/10 text-blue-700"
               : isSold
-                ? "bg-green-500/10 text-green-400"
-                : "bg-yellow-500/10 text-yellow-400";
+                ? "bg-green-500/10 text-green-700"
+                : "bg-yellow-500/10 text-yellow-700";
 
             return (
               <article

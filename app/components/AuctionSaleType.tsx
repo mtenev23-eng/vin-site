@@ -47,10 +47,10 @@ export default function AuctionSaleType({
 
   const color =
     saleType === "Pure Sale"
-      ? "border-green-500/30 bg-green-500/10 text-green-400"
+      ? "border-green-500/30 bg-green-500/10 text-green-700"
       : saleType === "Minimum Bid"
-        ? "border-yellow-500/30 bg-yellow-500/10 text-yellow-400"
-        : "border-blue-500/30 bg-blue-500/10 text-blue-400";
+        ? "border-yellow-500/30 bg-yellow-500/10 text-yellow-700"
+        : "border-blue-500/30 bg-blue-500/10 text-blue-700";
 
   return (
     <span

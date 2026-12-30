@@ -37,7 +37,7 @@ export default function AuctionCountdown({
   if (auctionStatus === "live") {
     return (
       <div className={containerClass}>
-        <div className="flex items-center gap-2 text-sm font-bold text-emerald-400">
+        <div className="flex items-center gap-2 text-sm font-bold text-emerald-700">
           <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           Live auction (reported)
         </div>
@@ -97,7 +97,7 @@ export default function AuctionCountdown({
   const urgent = remaining < 3600;
 
   const numberClass = urgent
-    ? "font-bold tabular-nums text-red-400"
+    ? "font-bold tabular-nums text-red-700"
     : "font-bold tabular-nums text-[var(--accent)]";
 
   if (compact) {

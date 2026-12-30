@@ -6,7 +6,7 @@ export default function SiteFooter() {
     "text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]";
 
   return (
-    <footer className="mt-auto border-t border-[var(--border)] bg-[#101216]">
+    <footer className="site-footer mt-auto border-t border-[var(--border)]">
       <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8">
 
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">

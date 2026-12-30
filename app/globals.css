@@ -1,26 +1,26 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
-  --background: #101216;
-  --foreground: #f3f4f6;
+  --background: #f4f4f5;
+  --foreground: #18181b;
 
-  --surface: #1b1e25;
-  --surface-hover: #232730;
-  --surface-elevated: #252932;
+  --surface: #ffffff;
+  --surface-hover: #f0f0f2;
+  --surface-elevated: #e9e9ec;
 
-  --border: #2d323c;
-  --border-hover: #444b57;
+  --border: #d4d4d8;
+  --border-hover: #a1a1aa;
 
-  --accent: #f5b942;
-  --accent-hover: #ffc857;
-  --accent-foreground: #101216;
+  --accent: #18181b;
+  --accent-hover: #3f3f46;
+  --accent-foreground: #ffffff;
 
-  --text-primary: #f3f4f6;
-  --text-secondary: #a1a7b3;
-  --text-muted: #777f8d;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
 
-  --success: #22c55e;
-  --danger: #ef4444;
+  --success: #15803d;
+  --danger: #dc2626;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -521,14 +521,14 @@ body {
 /* EDUCATIONAL GUIDES */
 
 .guide-content {
-  color: #d1d5db;
+  color: var(--text-secondary);
   font-size: 16px;
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
 
 .guide-content h2 {
-  color: #f3f4f6;
+  color: var(--text-primary);
   font-size: 26px;
   font-weight: 750;
   line-height: 1.35;
@@ -536,14 +536,14 @@ body {
 }
 
 .guide-content h3 {
-  color: #f3f4f6;
+  color: var(--text-primary);
   font-size: 21px;
   font-weight: 700;
   margin: 28px 0 12px;
 }
 
 .guide-content h4 {
-  color: #f3f4f6;
+  color: var(--text-primary);
   font-size: 18px;
   font-weight: 700;
   margin: 24px 0 12px;
@@ -554,7 +554,7 @@ body {
 }
 
 .guide-content strong {
-  color: #f3f4f6;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -577,18 +577,18 @@ body {
 }
 
 .guide-content li::marker {
-  color: #f5b942;
+  color: var(--accent);
 }
 
 .guide-content a {
-  color: #f5b942;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .guide-content blockquote {
-  border-left: 4px solid #f5b942;
-  background: #1b1e25;
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
   padding: 18px 22px;
   margin: 24px 0;
   border-radius: 0 8px 8px 0;
@@ -609,14 +609,14 @@ body {
 
 .guide-content th,
 .guide-content td {
-  border: 1px solid #2d313a;
+  border: 1px solid var(--border);
   padding: 12px 16px;
   text-align: left;
 }
 
 .guide-content th {
-  background: #1b1e25;
-  color: #f3f4f6;
+  background: var(--surface);
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -629,7 +629,7 @@ body {
 
 .guide-content hr {
   border: 0;
-  border-top: 1px solid #2d313a;
+  border-top: 1px solid var(--border);
   margin: 36px 0;
 }
 
@@ -665,3 +665,22 @@ body {
   }
 }
 
+
+
+/* MG CARS dark header and footer */
+
+.site-header,
+.site-footer {
+  --background: #080808;
+  --surface: #18181b;
+  --foreground: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #c4c4c7;
+  --text-muted: #a1a1aa;
+  --border: #27272a;
+  --accent: #ffffff;
+  --accent-hover: #d4d4d8;
+  --accent-foreground: #080808;
+  background: #080808;
+  color: #ffffff;
+}

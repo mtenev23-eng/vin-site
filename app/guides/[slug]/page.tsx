@@ -137,16 +137,16 @@ const sources: { title: string; url: string }[] =
     : [];
 
   return (
-    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <article className="mx-auto max-w-[1000px] px-5 py-8 md:px-8 md:py-12">
 
         {/* BREADCRUMBS */}
 
         <nav
           aria-label="Breadcrumb"
-          className="mb-8 flex flex-wrap gap-2 text-sm text-[#9ca3af]"
+          className="mb-8 flex flex-wrap gap-2 text-sm text-[var(--text-secondary)]"
         >
-          <Link href="/" className="hover:text-[#f5b942]">
+          <Link href="/" className="hover:text-[var(--accent)]">
             Home
           </Link>
 
@@ -154,7 +154,7 @@ const sources: { title: string; url: string }[] =
 
           <Link
             href="/guides"
-            className="hover:text-[#f5b942]"
+            className="hover:text-[var(--accent)]"
           >
             Research &amp; Guides
           </Link>
@@ -166,7 +166,7 @@ const sources: { title: string; url: string }[] =
         {/* ARTICLE HEADER */}
 
         <header className="mb-8">
-          <div className="mb-4 text-xs font-bold uppercase tracking-wider text-[#f5b942]">
+          <div className="mb-4 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
             {article.category}
           </div>
 
@@ -174,11 +174,11 @@ const sources: { title: string; url: string }[] =
             {article.title}
           </h1>
 
-          <p className="mb-6 text-lg leading-8 text-[#9ca3af]">
+          <p className="mb-6 text-lg leading-8 text-[var(--text-secondary)]">
             {article.excerpt}
           </p>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2 border-y border-[#2d313a] py-4 text-sm text-[#9ca3af]">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 border-y border-[var(--border)] py-4 text-sm text-[var(--text-secondary)]">
             <span>By {article.author}</span>
 
             <span>
@@ -217,7 +217,7 @@ const sources: { title: string; url: string }[] =
         {/* SOURCES */}
 
         {sources.length > 0 && (
-          <section className="mt-10 border-t border-[#2d313a] pt-8">
+          <section className="mt-10 border-t border-[var(--border)] pt-8">
             <h2 className="mb-4 text-xl font-bold">
               Sources &amp; References
             </h2>
@@ -229,7 +229,7 @@ const sources: { title: string; url: string }[] =
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="break-words text-sm text-[#f5b942] hover:underline"
+                    className="break-words text-sm text-[var(--accent)] hover:underline"
                   >
                     {source.title}
                   </a>
@@ -241,12 +241,12 @@ const sources: { title: string; url: string }[] =
 
         {/* VEHICLE RESEARCH CTA */}
 
-        <section className="my-12 rounded-xl border border-[#414650] bg-[#1b1e25] p-6 md:p-8">
+        <section className="my-12 rounded-xl border border-[var(--border-hover)] bg-[var(--surface)] p-6 md:p-8">
           <h2 className="mb-3 text-2xl font-bold">
             Research Your Next Vehicle
           </h2>
 
-          <p className="mb-6 text-sm leading-7 text-[#9ca3af]">
+          <p className="mb-6 text-sm leading-7 text-[var(--text-secondary)]">
             Explore upcoming Copart and IAAI auctions,
             historical auction results, vehicle photos,
             sale prices and reported damage on AutoAuction.
@@ -255,14 +255,14 @@ const sources: { title: string; url: string }[] =
           <div className="flex flex-wrap gap-3">
             <Link
               href="/upcoming-auctions"
-              className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216]"
+              className="rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--accent-foreground)]"
             >
               Browse Upcoming Auctions →
             </Link>
 
             <Link
               href="/search"
-              className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-bold hover:border-[#f5b942]"
+              className="rounded-lg border border-[var(--border-hover)] px-5 py-3 text-sm font-bold hover:border-[var(--accent)]"
             >
               Search by VIN or Lot
             </Link>
@@ -282,13 +282,13 @@ const sources: { title: string; url: string }[] =
                 <Link
                   key={related.slug}
                   href={`/guides/${related.slug}`}
-                  className="rounded-xl border border-[#2d313a] bg-[#1b1e25] p-5 hover:border-[#f5b942]"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-[var(--accent)]"
                 >
                   <h3 className="mb-3 font-bold leading-snug">
                     {related.title}
                   </h3>
 
-                  <p className="text-sm leading-6 text-[#9ca3af]">
+                  <p className="text-sm leading-6 text-[var(--text-secondary)]">
                     {related.excerpt}
                   </p>
                 </Link>
@@ -299,7 +299,7 @@ const sources: { title: string; url: string }[] =
 
         <Link
           href="/guides"
-          className="text-sm font-bold text-[#f5b942] hover:underline"
+          className="text-sm font-bold text-[var(--accent)] hover:underline"
         >
           ← Back to Research &amp; Guides
         </Link>

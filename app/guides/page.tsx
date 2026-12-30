@@ -32,10 +32,10 @@ export default async function GuidesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
-      <section className="border-b border-[#2d313a] bg-[#1b1e25]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
+      <section className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-[1440px] px-6 py-12">
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#f5b942]">
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
             AutoAuction Knowledge Center
           </div>
 
@@ -43,7 +43,7 @@ export default async function GuidesPage() {
             Research &amp; Guides
           </h1>
 
-          <p className="max-w-[760px] text-sm leading-7 text-[#9ca3af] md:text-base">
+          <p className="max-w-[760px] text-sm leading-7 text-[var(--text-secondary)] md:text-base">
             Understand vehicle auctions, salvage titles,
             reported damage and international vehicle
             transportation. Explore practical educational
@@ -59,18 +59,18 @@ export default async function GuidesPage() {
             Latest Guides
           </h2>
 
-          <p className="text-sm text-[#9ca3af]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Educational resources for vehicle buyers and
             auction enthusiasts.
           </p>
         </div>
 
         {!articles?.length ? (
-          <div className="rounded-xl border border-[#2d313a] bg-[#1b1e25] p-8">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8">
             <h3 className="mb-2 text-xl font-bold">
               New guides coming soon
             </h3>
-            <p className="text-sm text-[#9ca3af]">
+            <p className="text-sm text-[var(--text-secondary)]">
               We are preparing educational resources
               covering vehicle auctions, buying guides
               and automotive research.
@@ -82,9 +82,9 @@ export default async function GuidesPage() {
               <Link
                 key={article.slug}
                 href={`/guides/${article.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#2d313a] bg-[#1b1e25] transition-colors hover:border-[#f5b942]"
+                className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]"
               >
-                <div className="aspect-video overflow-hidden bg-[#252830]">
+                <div className="aspect-video overflow-hidden bg-[var(--surface-elevated)]">
                   {article.featured_image_url ? (
                     <img
                       src={article.featured_image_url}
@@ -99,7 +99,7 @@ export default async function GuidesPage() {
                     <div className="flex h-full items-center justify-center">
                       <span className="text-2xl font-extrabold tracking-tight text-white">
                         AUTO
-                        <span className="text-[#f5b942]">
+                        <span className="text-[var(--accent)]">
                           AUCTION
                         </span>
                       </span>
@@ -108,20 +108,20 @@ export default async function GuidesPage() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="mb-3 text-xs font-bold uppercase tracking-wide text-[#f5b942]">
+                  <div className="mb-3 text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
                     {article.category}
                   </div>
 
-                  <h3 className="mb-3 text-xl font-bold leading-snug text-[#f3f4f6] group-hover:text-[#f5b942]">
+                  <h3 className="mb-3 text-xl font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                     {article.title}
                   </h3>
 
-                  <p className="mb-5 text-sm leading-6 text-[#9ca3af]">
+                  <p className="mb-5 text-sm leading-6 text-[var(--text-secondary)]">
                     {article.excerpt}
                   </p>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#2d313a] pt-4">
-                    <span className="text-xs text-[#9ca3af]">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       {new Date(
                         article.published_at
                       ).toLocaleDateString("en-US", {
@@ -132,7 +132,7 @@ export default async function GuidesPage() {
                       })}
                     </span>
 
-                    <span className="text-sm font-bold text-[#f5b942]">
+                    <span className="text-sm font-bold text-[var(--accent)]">
                       Read Guide →
                     </span>
                   </div>

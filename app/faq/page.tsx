@@ -1,4 +1,4 @@
-﻿
+
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -104,14 +104,14 @@ const faqs = [
 
 export default function FAQPage() {
   return (
-    <main className="min-h-screen bg-[#101216] text-[#f3f4f6]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
 
       {/* HERO */}
 
-      <section className="border-b border-[#2d313a] bg-[#1b1e25]">
+      <section className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-[1240px] px-6 py-10">
 
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[#f5b942]">
+          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
             Help &amp; Vehicle Research
           </div>
 
@@ -119,7 +119,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
 
-          <p className="max-w-[720px] text-sm leading-7 text-[#9ca3af]">
+          <p className="max-w-[720px] text-sm leading-7 text-[var(--text-secondary)]">
             Learn how vehicle auction history works and how to use
             archived Copart and IAAI records when researching a vehicle.
           </p>
@@ -136,7 +136,7 @@ export default function FAQPage() {
             Common Questions
           </h2>
 
-          <p className="text-sm text-[#9ca3af]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Everything you need to know about researching auction records.
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function FAQPage() {
           {faqs.map((faq) => (
             <details
               key={faq.question}
-              className="group overflow-hidden rounded-xl border border-[#2d313a] bg-[#1b1e25] transition-colors hover:border-[#414650]"
+              className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-hover)]"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-5 px-5 py-5 font-semibold leading-relaxed [&::-webkit-details-marker]:hidden">
 
@@ -154,7 +154,7 @@ export default function FAQPage() {
 
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#414650] text-xl leading-none text-[#f5b942] transition-transform group-open:rotate-45"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-hover)] text-xl leading-none text-[var(--accent)] transition-transform group-open:rotate-45"
                 >
                   +
                 </span>
@@ -162,7 +162,7 @@ export default function FAQPage() {
               </summary>
 
               <div className="px-5 pb-5">
-                <p className="border-t border-[#2d313a] pt-4 text-sm leading-7 text-[#9ca3af]">
+                <p className="border-t border-[var(--border)] pt-4 text-sm leading-7 text-[var(--text-secondary)]">
                   {faq.answer}
                 </p>
               </div>
@@ -174,13 +174,13 @@ export default function FAQPage() {
 
         {/* SEARCH CTA */}
 
-        <div className="mt-10 rounded-xl border border-[#2d313a] bg-[#1b1e25] p-7">
+        <div className="mt-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-7">
 
           <h2 className="mb-2 text-xl font-bold">
             Ready to research a vehicle?
           </h2>
 
-          <p className="mb-5 text-sm leading-6 text-[#9ca3af]">
+          <p className="mb-5 text-sm leading-6 text-[var(--text-secondary)]">
             Explore available auction records, historical vehicle photos,
             reported damage and final bid information.
           </p>
@@ -189,14 +189,14 @@ export default function FAQPage() {
 
             <Link
               href="/search"
-              className="rounded-lg bg-[#f5b942] px-5 py-3 text-sm font-bold text-[#101216] transition-colors hover:bg-[#ffca60]"
+              className="rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Search Vehicles →
             </Link>
 
             <Link
               href="/auction-results"
-              className="rounded-lg border border-[#414650] px-5 py-3 text-sm font-semibold text-[#f3f4f6] transition-colors hover:border-[#f5b942]"
+              className="rounded-lg border border-[var(--border-hover)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)]"
             >
               Browse Auction Results
             </Link>
