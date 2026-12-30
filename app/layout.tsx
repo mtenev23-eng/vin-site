@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
@@ -50,31 +50,15 @@ export default function RootLayout({
         <header className="site-header">
           <div className="site-header-inner">
 
-            <Link href="/" className="site-logo-link">
-              <div className="site-brand-icon">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 17h14" />
-                  <path d="M5 17v2M19 17v2" />
-                  <path d="M3 17v-5l3-6h12l3 6v5H3Z" />
-                  <path d="M3 12h18" />
-                  <path d="M7 14.5h.01M17 14.5h.01" />
-                </svg>
-              </div>
-
-              <span className="site-brand-name">
-                AUTO<span>AUCTION</span>
-              </span>
-            </Link>
+            <Link href="/" className="site-logo-link" aria-label="MG CARS">
+  <img
+    src="/branding/mg-cars-logo-transparent.png"
+    alt="MG CARS 2025"
+    width={610}
+    height={320}
+    className="mg-cars-header-logo"
+  />
+</Link>
 
             <nav className="site-nav" aria-label="Main navigation">
 
@@ -122,3 +106,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+

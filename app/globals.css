@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --background: #101216;
@@ -646,3 +646,22 @@ body {
     font-size: 19px;
   }
 }
+/* MG CARS branding */
+
+.mg-cars-header-logo {
+  display: block;
+  width: 180px;
+  height: auto;
+  object-fit: contain;
+}
+
+.site-header {
+  background: #080808;
+}
+
+@media (max-width: 640px) {
+  .mg-cars-header-logo {
+    width: 135px;
+  }
+}
+
