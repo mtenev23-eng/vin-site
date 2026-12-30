@@ -1,4 +1,4 @@
-﻿import { getSupabaseAdmin } from "../../../lib/auth/supabase-admin";
+import { getSupabaseAdmin } from "../../../lib/auth/supabase-admin";
 import ApproveRemovalButton from "./ApproveRemovalButton";
 import AdminLogoutButton from "./AdminLogoutButton";
 import { cookies } from "next/headers";
@@ -53,7 +53,7 @@ export default async function AdminRequestsPage() {
           }}
         >
           <h1 style={{ fontSize: "32px", fontWeight: 700 }}>
-            AutoAuctionBase Admin Dashboard
+            MG CARS Admin Dashboard
           </h1>
           <AdminLogoutButton />
         </div>

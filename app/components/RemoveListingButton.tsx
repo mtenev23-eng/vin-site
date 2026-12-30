@@ -130,7 +130,7 @@ Lot: ${lotNumber}`;
               }}
             >
               Request removal of this vehicle&apos;s auction record
-              and archived photos from AutoAuction.
+              and archived photos from MG CARS.
             </p>
 
             <div

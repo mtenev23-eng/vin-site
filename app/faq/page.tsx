@@ -23,7 +23,7 @@ export const metadata: Metadata = {
       "Learn how to research Copart and IAAI vehicle auction history by VIN or lot number, including sale prices, mileage, damage information, auction photos and historical records.",
     url: "/faq",
     type: "website",
-    siteName: "AutoAuction",
+    siteName: "MG CARS",
   },
 
   twitter: {
@@ -36,9 +36,9 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    question: "What is AutoAuction?",
+    question: "What is MG CARS?",
     answer:
-  "AutoAuction is a vehicle auction research platform that allows you to browse upcoming Copart and IAAI auctions and research historical auction results. Available information may include current bids, Buy Now prices, confirmed sale prices, auction photos, mileage and reported damage.",
+  "MG CARS is a vehicle auction research platform that allows you to browse upcoming Copart and IAAI auctions and research historical auction results. Available information may include current bids, Buy Now prices, confirmed sale prices, auction photos, mileage and reported damage.",
   },
   {
     question: "How can I search for a vehicle?",
@@ -63,7 +63,7 @@ const faqs = [
   {
     question: "Why can the same VIN have multiple auction records?",
     answer:
-      "A vehicle can appear at auction more than once. It may be relisted, sold again at a later date or appear in another auction event. When multiple records are available, AutoAuction can display the related auction history.",
+      "A vehicle can appear at auction more than once. It may be relisted, sold again at a later date or appear in another auction event. When multiple records are available, MG CARS can display the related auction history.",
   },
   {
     question: "What is an auction lot number?",
@@ -98,7 +98,7 @@ const faqs = [
   {
     question: "Why can't I find a VIN or lot number?",
     answer:
-      "The vehicle or auction event may not currently exist in our published archive. AutoAuction does not contain every vehicle ever listed by Copart or IAAI. Coverage varies by manufacturer and available auction data.",
+      "The vehicle or auction event may not currently exist in our published archive. MG CARS does not contain every vehicle ever listed by Copart or IAAI. Coverage varies by manufacturer and available auction data.",
   },
 ];
 

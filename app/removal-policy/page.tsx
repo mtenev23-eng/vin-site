@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Removal Policy",
 
   description:
-    "Learn how to request removal of archived vehicle auction listings and photos from AutoAuction, including eligibility, processing and refund information.",
+    "Learn how to request removal of archived vehicle auction listings and photos from MG CARS, including eligibility, processing and refund information.",
 
   alternates: {
     canonical: "/removal-policy",
@@ -20,17 +20,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Removal Policy",
     description:
-      "Learn how to request removal of archived vehicle auction listings and photos from AutoAuction, including eligibility, processing and refund information.",
+      "Learn how to request removal of archived vehicle auction listings and photos from MG CARS, including eligibility, processing and refund information.",
     url: "/removal-policy",
     type: "website",
-    siteName: "AutoAuction",
+    siteName: "MG CARS",
   },
 
   twitter: {
     card: "summary",
     title: "Removal Policy",
     description:
-      "Learn how to request removal of archived vehicle auction listings and photos from AutoAuction, including eligibility, processing and refund information.",
+      "Learn how to request removal of archived vehicle auction listings and photos from MG CARS, including eligibility, processing and refund information.",
   },
 };
 
@@ -65,7 +65,7 @@ export default function RemovalPolicyPage() {
 
           <p className="mb-4 max-w-[720px] text-sm leading-7 text-[var(--text-secondary)]">
             Information about requesting the removal of archived
-            vehicle auction records and photos from AutoAuction.
+            vehicle auction records and photos from MG CARS.
           </p>
 
           <p className="text-xs text-[var(--text-secondary)]">
@@ -87,11 +87,11 @@ export default function RemovalPolicyPage() {
           </h2>
 
           <p className={paragraphClass}>
-            AutoAuction maintains an archive of historical vehicle
+            MG CARS maintains an archive of historical vehicle
             auction information. Vehicle owners or authorized
             representatives may submit a request to remove a
             vehicle&apos;s auction listing and archived photos
-            from AutoAuction.
+            from MG CARS.
           </p>
         </section>
 
@@ -174,7 +174,7 @@ The removed listing will not be republished.
           </p>
 
           <p className={paragraphClass}>
-            Removal from AutoAuction does not remove information
+            Removal from MG CARS does not remove information
             from independent third-party sources.
           </p>
 
@@ -206,7 +206,7 @@ The removed listing will not be republished.
             A refund generally will not be issued after an
             eligible removal request has been processed and
             the applicable listing has been removed from
-            AutoAuction.
+            MG CARS.
           </p>
         </section>
 
@@ -270,7 +270,7 @@ requests, contact us through Telegram.
             href="/"
             className="text-sm font-semibold text-[var(--accent)] hover:underline"
           >
-            ← Return to AutoAuction
+            ← Return to MG CARS
           </Link>
         </div>
 

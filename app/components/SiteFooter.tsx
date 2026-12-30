@@ -18,14 +18,17 @@ export default function SiteFooter() {
               href="/"
               className="inline-flex items-center text-xl font-extrabold tracking-tight"
             >
-              <span className="text-white">AUTO</span>
-              <span className="text-[var(--accent)]">AUCTION</span>
+              <img
+  src="/branding/mg-cars-logo-transparent.png"
+  alt="MG CARS 2025"
+  width={610}
+  height={320}
+  className="w-[180px] h-auto"
+/>
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
-              Explore upcoming Copart and IAAI vehicle auctions,
-              historical auction results, confirmed sale prices,
-              auction photos and reported vehicle damage.
+              Vehicle sourcing, auction research, purchasing, transportation and import services from the USA to Bulgaria.
             </p>
           </div>
 
@@ -91,12 +94,12 @@ export default function SiteFooter() {
         <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs leading-relaxed text-[var(--text-secondary)] lg:flex-row lg:items-center lg:justify-between">
 
           <span>
-            &copy; {new Date().getFullYear()} AutoAuction.
+            &copy; {new Date().getFullYear()} MG CARS.
             All rights reserved.
           </span>
 
           <span>
-            AutoAuction is an independent platform and is not
+            MG CARS is an independent vehicle import business and is not
             affiliated with Copart or IAAI.
           </span>
 

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Removal Request",
   description:
-    "Removal request payment confirmation for AutoAuction.",
+    "Removal request payment confirmation for MG CARS.",
 
   robots: {
     index: false,
@@ -19,17 +19,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Removal Request",
     description:
-      "Removal request payment confirmation for AutoAuction.",
+      "Removal request payment confirmation for MG CARS.",
     url: "/removal-success",
     type: "website",
-    siteName: "AutoAuction",
+    siteName: "MG CARS",
   },
 
   twitter: {
     card: "summary",
     title: "Removal Request",
     description:
-      "Removal request payment confirmation for AutoAuction.",
+      "Removal request payment confirmation for MG CARS.",
   },
 };
 
@@ -100,7 +100,7 @@ session.mode === "payment";
           style={{
             fontSize: "17px",
             lineHeight: "1.6",
-            color: "#b0b7c3",
+            color: "var(--text-secondary)",
             marginBottom: "36px",
           }}
         >
@@ -113,15 +113,15 @@ session.mode === "payment";
           href="/"
           style={{
             display: "inline-block",
-            background: "#f5b942",
-            color: "#101216",
+            background: "var(--accent)",
+            color: "var(--accent-foreground)",
             padding: "14px 24px",
             borderRadius: "6px",
             textDecoration: "none",
             fontWeight: 700,
           }}
         >
-          RETURN TO AUTOAUCTION
+          RETURN TO MG CARS
         </Link>
       </main>
     );
@@ -158,7 +158,7 @@ session.mode === "payment";
         style={{
           fontSize: "18px",
           lineHeight: "1.6",
-          color: "#b0b7c3",
+          color: "var(--text-secondary)",
           marginBottom: "12px",
         }}
       >
@@ -170,7 +170,7 @@ session.mode === "payment";
         style={{
           fontSize: "16px",
           lineHeight: "1.6",
-          color: "#9ca3af",
+          color: "var(--text-secondary)",
           marginBottom: "36px",
         }}
       >
@@ -184,15 +184,15 @@ session.mode === "payment";
         href="/"
         style={{
           display: "inline-block",
-          background: "#f5b942",
-          color: "#101216",
+          background: "var(--accent)",
+          color: "var(--accent-foreground)",
           padding: "14px 24px",
           borderRadius: "6px",
           textDecoration: "none",
           fontWeight: 700,
         }}
       >
-        RETURN TO AUTOAUCTION
+        RETURN TO MG CARS
       </Link>
     </main>
   );

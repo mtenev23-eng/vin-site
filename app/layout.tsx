@@ -1,4 +1,4 @@
-﻿
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
   process.env.AUTOAUCTION_SITE_URL || "http://localhost:3000"
 ),
   title: {
-    default: "AutoAuction - Upcoming Auctions & Auction Archive",
-    template: "%s | AutoAuction",
+    default: "MG CARS - US Vehicle Auctions and Import to Bulgaria",
+    template: "%s | MG CARS",
   },
 
   description:
-    "Browse upcoming Copart and IAAI auctions, historical auction results, vehicle photos, sale prices and reported damage.",
+    "Explore Copart and IAAI vehicle auctions, research auction history and estimate the cost of importing your next vehicle to Bulgaria with MG CARS.",
 
   robots: {
     index: false,

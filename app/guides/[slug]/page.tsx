@@ -88,7 +88,7 @@ export async function generateMetadata({
       description,
       type: "article",
       url: `/guides/${article.slug}`,
-      siteName: "AutoAuction",
+      siteName: "MG CARS",
       publishedTime: article.published_at,
       modifiedTime: article.updated_at,
       authors: [article.author],
@@ -249,7 +249,7 @@ const sources: { title: string; url: string }[] =
           <p className="mb-6 text-sm leading-7 text-[var(--text-secondary)]">
             Explore upcoming Copart and IAAI auctions,
             historical auction results, vehicle photos,
-            sale prices and reported damage on AutoAuction.
+            sale prices and reported damage on MG CARS.
           </p>
 
           <div className="flex flex-wrap gap-3">

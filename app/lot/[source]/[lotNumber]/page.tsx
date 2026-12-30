@@ -862,7 +862,7 @@ const auctionHistory = await getAuctionHistory(lot.vin);
             mileage, damage, prices and availability are
             subject to change. These details do not
             represent an independent vehicle inspection.
-            AutoAuction is not affiliated with
+            MG CARS is not affiliated with
             Copart or IAAI.
           </p>
         </section>

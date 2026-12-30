@@ -36,7 +36,7 @@ export default async function GuidesPage() {
       <section className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-[1440px] px-6 py-12">
           <div className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
-            AutoAuction Knowledge Center
+            MG CARS Knowledge Center
           </div>
 
           <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-5xl">
